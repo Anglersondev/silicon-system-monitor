@@ -1,24 +1,81 @@
-![Silicon System Monitor product artwork](docs/images/silicon-system-monitor-cover.jpg)
-
 # Silicon System Monitor
 
-Native macOS menu bar system monitor for Apple silicon. See CPU, GPU, RAM, temperatures, and fan speeds at a glance. Use optional fan control on supported Macs. Built in Swift and AppKit.
+![Silicon System Monitor product artwork](docs/images/silicon-system-monitor-cover.jpg)
 
-[Português do Brasil](README.pt-BR.md)
+**Monitor CPU, GPU, RAM, temperatures and fan speed from the macOS menu bar.** Silicon System Monitor is an open-source Swift and AppKit utility for Apple silicon Macs. Keep the indicators you use in the menu bar, open detailed charts when a reading needs context, and control the fans on supported models with an optional helper.
 
-## macOS 1.0
+[Download for macOS](https://github.com/Anglersondev/silicon-system-monitor/releases) · [Português do Brasil](README.pt-BR.md) · [Report an issue](https://github.com/Anglersondev/silicon-system-monitor/issues/new)
 
-Version 1.0 is in preparation. The Mac disk image and its SHA-256 checksum will be available in GitHub Releases. [Releases](https://github.com/Anglersondev/silicon-system-monitor/releases)
+## What you can monitor
 
-## Monitoring and controls
+| Area | What Silicon System Monitor shows |
+| --- | --- |
+| CPU and GPU | Live utilization, recent activity and details from the sensors and counters your Mac exposes. |
+| Memory | RAM usage, pressure, swap and memory grouped by app, including its helper processes. |
+| Temperatures and fans | Available temperature sensors, fan speed in RPM and recent history for supported readings. |
+| Battery and power | Battery state and energy or power readings where the hardware exposes them. |
+| Disk and network | Storage and disk activity, plus upload and download rates. |
 
-- **System activity** — CPU, GPU, memory, battery, power, storage, and network activity in the menu bar.
-- **Sensors** — Temperature and fan speed readings, with recent history for supported metrics.
-- **Fan control** — Manual and Smart Boost modes on supported Macs through an optional helper. Fan speeds can be monitored without installing the helper.
-- **Memory review** — Inspect memory pressure and see which apps use the most RAM before choosing whether to quit them.
+Sampling is configurable. Choose **Economy**, **Balanced**, **Real-time** or a custom setup. Collectors share a scheduler, read on demand and keep a bounded history. The interface is available in English and Brazilian Portuguese.
 
-The app targets Apple silicon and macOS 13 or later. Available sensor readings and fan controls vary by Mac model.
+## Optional controls and maintenance
 
-## Credits
+- **Fan control.** RPM readings are read-only by default. On supported hardware, the optional privileged helper enables Manual, 100% and Smart Boost modes. Select Automatic to return fan control to macOS. Smart Boost falls back to Automatic when fan data becomes stale or thermal pressure becomes critical.
+- **Memory review.** Inspect memory-heavy apps, review large apps that have stayed in the background and choose which ones to ask to quit normally. The review protects essential processes and configured apps.
+- **Storage review.** Inspect disk usage and review cache and cleanup candidates before deciding what to move to Trash.
+- **Debloat.** Review optional macOS service changes before applying them. The app keeps a restoration record for supported changes. Disabling a service can affect macOS features, so review its description before applying a change.
 
-Silicon System Monitor continues the OptiStats project. Stats by exelban was the primary reference. Dusty inspired the memory review workflow, and mac-os-debloat provided the catalog for optional service management. [OptiStats](https://github.com/Anglersondev/OptiStats) · [Stats](https://github.com/exelban/stats) · [Dusty](https://github.com/yagcioglutoprak/dusty) · [mac-os-debloat](https://github.com/OleksandrKrupko/mac-os-debloat)
+## Compatibility
+
+| Requirement | Support |
+| --- | --- |
+| Mac | Apple silicon, arm64 |
+| Operating system | macOS 13 Ventura or later |
+| Languages | English and Brazilian Portuguese |
+| Sensors and fan control | Vary by Mac model. Fan writes require compatible hardware and the optional helper. |
+
+Monitoring runs locally. The optional service catalog connects to its upstream repository when you request an update.
+
+## Install on Mac
+
+1. Download `Silicon-System-Monitor-1.0.dmg` and its matching `.sha256` file from [GitHub Releases](https://github.com/Anglersondev/silicon-system-monitor/releases).
+2. From the directory containing both files, verify the download.
+
+   ```sh
+   shasum -a 256 -c Silicon-System-Monitor-1.0.dmg.sha256
+   ```
+
+3. Open the disk image and drag **Silicon System Monitor** into **Applications**.
+4. Launch the app and choose your indicators in **Preferences → Menu Bar**. If you already use OptiStats, quit it before starting its successor.
+
+The release notes document signing information and known hardware limitations.
+
+## Build from source
+
+The native build supports the macOS Command Line Tools. Use full Xcode to build from the project file and run the XCTest suite on macOS.
+
+```sh
+./scripts/build_app.sh
+swift test --package-path Packages/OptiStatsCore
+python3 scripts/check_localization.py
+python3 scripts/check_site.py
+```
+
+| Source | Responsibility |
+| --- | --- |
+| [App](App/OptiStats) | AppKit interface, menu bar indicators, system collectors and preferences. |
+| [Core](Packages/OptiStatsCore) | Sampling, metric calculations and policies for memory, maintenance and fan control. |
+| [Helper](Helper/OptiStatsHelper) | Optional privileged component for supported fan writes. |
+| [Tests](Tests/HardwareRegression) | Hardware-independent fan regression tests and a read-only telemetry smoke test. |
+
+[Architecture](docs/ARCHITECTURE.md) · [Changelog](CHANGELOG.md) · [CI](https://github.com/Anglersondev/silicon-system-monitor/actions)
+
+## Support
+
+For a bug report, include the app version, macOS version, Mac or chip model, enabled modules and steps to reproduce the issue. For a sensor or fan issue, include the relevant reading and mode. [Open an issue](https://github.com/Anglersondev/silicon-system-monitor/issues/new)
+
+## Credits and license
+
+Silicon System Monitor is maintained by Anglerson and continues [OptiStats](https://github.com/Anglersondev/OptiStats). [Stats by exelban](https://github.com/exelban/stats) was the main reference for macOS monitoring. [Dusty](https://github.com/yagcioglutoprak/dusty) inspired the memory review workflow. [mac-os-debloat](https://github.com/OleksandrKrupko/mac-os-debloat) supplies the optional service catalog.
+
+[MIT license](LICENSE) · [Third-party notices](THIRD_PARTY_NOTICES.md)
