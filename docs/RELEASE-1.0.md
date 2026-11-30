@@ -1,32 +1,46 @@
-# Silicon System Monitor 1.0 for macOS
+**Updated November 30, 2026 · Version 1.0 · Build 2**
 
-Silicon System Monitor 1.0, build 2 (2026-11-30), incorporates the supplied OptiStats audit v3 update. This replaces build 1 of the same public 1.0 release. The app keeps its Silicon System Monitor name, icon and MIT license.
+A native macOS menu bar monitor for Apple silicon, built with Swift and AppKit. This update brings a new Home overview and the supplied audit v3 improvements to Silicon System Monitor.
 
-## In this release
+## What’s new
 
-- New Home screen with CPU, memory, disk and battery or power cards, CPU/GPU history, attention notices and eight quick actions.
-- Grouped Preferences sidebar and a cleaner memory popover.
-- Correct memory optimizer opening even without a RAM menu bar indicator.
-- Battery collection restricted to the registry keys the app uses.
+- **Home overview:** CPU, memory, free disk space and battery or power cards, CPU/GPU history, attention notices and eight quick actions.
+- **Cleaner navigation:** grouped Preferences sidebar and a simplified memory popover.
+- **Fixes:** opening the memory optimizer without a RAM menu bar indicator, plus selective battery registry reads.
+- **Monitoring:** CPU, GPU, RAM, temperatures, fans, battery, power, disk and network; optional fan control on supported Macs.
+- **Languages:** English and Brazilian Portuguese.
 
-- Live CPU, GPU, RAM, temperatures, power, battery, disk and network readings in the menu bar.
-- Fan RPM monitoring and optional Manual, 100% and Smart Boost controls on supported Macs.
-- Memory pressure review, grouped app usage and optional storage and service maintenance.
-- Audit fixes for Smart Boost fallback, service restoration records, cleanup paths, stale readings and sampling across system sleep and screen lock.
-- English and Brazilian Portuguese documentation and a new app icon.
+## Download and install
 
-## Install
+Requires **Apple silicon and macOS 13 Ventura or later**. Download `Silicon-System-Monitor-1.0.dmg` and its `.sha256` file below. Verify the download, quit the previous app, then drag **Silicon System Monitor** into **Applications**.
 
-Requires a Mac with Apple silicon and macOS 13 Ventura or later. Download the DMG and its SHA-256 file, verify them with `shasum -a 256 -c Silicon-System-Monitor-1.0.dmg.sha256`, then drag **Silicon System Monitor** into **Applications**. If OptiStats is open, quit it before launching Silicon System Monitor.
+```sh
+shasum -a 256 -c Silicon-System-Monitor-1.0.dmg.sha256
+```
 
-The app is signed ad hoc and the DMG is distributed without Apple notarization. Sensor readings and fan control vary by hardware. The optional helper is required to write supported fan settings.
+The app is signed ad hoc, without Apple notarization. Sensor availability and fan control vary by Mac; fan writes require the optional helper.
 
-The **Source code** archives are generated from the `v1.0` tag. The repository includes build instructions, the MIT license and third-party notices.
+## Validation
+
+244 Core tests passed on Linux and both macOS CI environments. Both Xcode builds and 47 hardware regression checks per macOS environment passed. Hardware regression checks do not write to physical fans.
 
 ## Português do Brasil
 
-A versão **1.0, build 2**, de 30/11/2026, substitui o instalador anterior da mesma release. Inclui a auditoria v3 enviada pelo autor, a nova tela Início com resumo do Mac, gráficos, avisos e oito atalhos, a navegação agrupada e o popover de memória simplificado. Mantém o nome, o ícone e a licença MIT do Silicon System Monitor.
+**Atualizado em 30/11/2026 · Versão 1.0 · Build 2**
 
-Baixe o DMG e seu SHA-256, confira o hash e arraste o app para Aplicativos. Feche a versão anterior antes de substituir o app. Requer Apple Silicon e macOS 13 ou posterior; assinatura ad hoc, sem notarização da Apple.
+Monitor nativo para Apple Silicon, com CPU, GPU, RAM, temperaturas, ventoinhas, bateria, consumo, disco e rede na barra de menus.
 
-[README em português](https://github.com/Anglersondev/silicon-system-monitor/blob/main/README.pt-BR.md)
+### Novidades
+
+- **Tela Início:** resumo do Mac, histórico de CPU/GPU, avisos e oito ações rápidas.
+- **Interface organizada:** barra lateral agrupada e painel de memória simplificado.
+- **Correções:** abertura do otimizador sem indicador de RAM na barra e leitura seletiva dos dados da bateria. Inclui as melhorias da auditoria v3.
+- **Validação:** 244 testes aprovados no Linux e nos dois ambientes macOS; builds Xcode e verificações de hardware aprovados.
+
+### Instalação
+
+Baixe o **DMG** e o **SHA-256** nos arquivos abaixo. Confira o hash com o comando acima, feche o app anterior e arraste o novo para **Aplicativos**. Requer **Apple Silicon e macOS 13 ou posterior**. Assinatura ad hoc, sem notarização da Apple; sensores e controle de ventoinhas dependem do hardware.
+
+Esta build substitui o instalador anterior e mantém apenas a release pública **1.0**.
+
+[Português](https://github.com/Anglersondev/silicon-system-monitor/blob/main/README.pt-BR.md) · [English](https://github.com/Anglersondev/silicon-system-monitor/blob/main/README.md) · [Website](https://anglersondev.github.io/silicon-system-monitor/) · [MIT license](https://github.com/Anglersondev/silicon-system-monitor/blob/main/LICENSE)
