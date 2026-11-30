@@ -252,3 +252,9 @@
 "opt.selectionNone" = "Nenhum app selecionado";
 "opt.selectionCount" = "%ld selecionado(s) · %@ em uso";
 "mem.details" = "Detalhes da memória";
+
+/* Popover de memória: destaque de uso (1.0) */
+"mem.hero.used" = "em uso";
+"mem.hero.detail" = "de %@ · disponível %@ · swap %@";
+"mem.hero.pressure" = "Pressão %@";
+"mem.section.formulas" = "Fórmulas";

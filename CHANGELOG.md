@@ -1,6 +1,15 @@
 # Changelog
 
-## Silicon System Monitor 1.0
+## Silicon System Monitor 1.0 (build 2 — 2026-11-30)
+
+- Incorporates the supplied OptiStats audit v3 update while retaining Silicon System Monitor branding and the MIT license.
+- New Home screen with CPU, memory, storage and battery or power cards, CPU/GPU history, attention notices and quick actions.
+- Preferences sidebar grouped by overview, monitoring, maintenance and system; simplified memory popover.
+- Fixes opening the memory optimizer when no memory indicator is configured in the menu bar.
+- Battery collector reads only the registry keys used by the app.
+- Adds nine Home summary tests; preserves the prior audit regression coverage.
+
+## Silicon System Monitor 1.0 (build 1)
 
 - First macOS release under the Silicon System Monitor name and MIT license.
 - Includes the corrected OptiStats audit source, with changes to sampling, fan fallback and maintenance recovery.

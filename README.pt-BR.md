@@ -6,6 +6,10 @@
 
 [Baixar para macOS](https://github.com/Anglersondev/silicon-system-monitor/releases) · [English](README.md) · [Relatar um problema](https://github.com/Anglersondev/silicon-system-monitor/issues/new)
 
+## Tela Início
+
+Abra **Preferências → Início** para ver CPU, memória, espaço livre e bateria ou consumo, histórico de CPU/GPU, avisos e oito ações rápidas. A barra lateral agrupa monitoramento, manutenção e sistema. A tela usa os coletores e o histórico existentes e para de pedir leituras quando a janela fica oculta ou minimizada.
+
 ## O que você pode monitorar
 
 | Área | O que o Silicon System Monitor mostra |

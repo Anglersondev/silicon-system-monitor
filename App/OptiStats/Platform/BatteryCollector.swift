@@ -13,7 +13,7 @@ final class BatteryCollector: BaseCollector {
         let ps = Self.powerSourceDescription()
         var smc: [String: Any]?
         IOReg.forEachService(matching: "AppleSmartBattery") { entry in
-            if smc == nil { smc = IOReg.properties(of: entry) }
+            if smc == nil { smc = Self.readKeys(of: entry) }
         }
 
         let present = (smc?.bool("BatteryInstalled") ?? (ps != nil)) && (ps != nil || smc != nil)
@@ -53,6 +53,20 @@ final class BatteryCollector: BaseCollector {
             minutesRemaining: minutes, cycleCount: (smc?["CycleCount"] as? NSNumber)?.intValue,
             healthPercent: health, temperatureC: temperature, voltageV: voltage, amperageA: amperage))
         markAvailable()
+    }
+
+    /// Só as chaves que este coletor usa. Antes copiava o dicionário inteiro do AppleSmartBattery (com blocos
+    /// aninhados como BatteryData) a cada leitura. Uma consulta por chave devolve o mesmo que se usa aqui.
+    static let registryKeys = ["BatteryInstalled", "ExternalConnected", "IsCharging", "CycleCount",
+                               "AppleRawMaxCapacity", "NominalChargeCapacity", "DesignCapacity",
+                               "Temperature", "Voltage", "Amperage"]
+
+    static func readKeys(of entry: io_registry_entry_t) -> [String: Any] {
+        var out: [String: Any] = [:]
+        for key in registryKeys {
+            if let value = IOReg.property(of: entry, key: key) { out[key] = value }
+        }
+        return out
     }
 
     /// Descrição da fonte "InternalBattery" do IOPowerSources.

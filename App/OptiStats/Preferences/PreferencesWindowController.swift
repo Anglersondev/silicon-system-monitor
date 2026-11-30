@@ -1,19 +1,36 @@
 import Cocoa
 import OptiStatsCore
 
-/// Janela de Preferências em AppKit (abas na barra de ferramentas). Descartada ao fechar:
-/// as abas cancelam demandas e assinaturas ao serem desalocadas.
+/// Janela de Preferências em AppKit: barra lateral agrupada (Visão geral, Monitor, Manutenção, Sistema)
+/// e uma aba por item. Descartada ao fechar: as abas cancelam demandas e assinaturas ao serem desalocadas.
 final class PreferencesWindowController: NSObject, NSWindowDelegate {
     private let env: AppEnvironment
     private var window: NSWindow?
     private var tabs: NSTabViewController?
     private var sidebar: PrefsSidebarViewController?
+    private weak var diskPane: DiskCleanupPane?
     var onClose: (() -> Void)?
     /// Abre o popover de Memória (onde fica o otimizador), usado pela aba "RAM avançada".
     var onOpenMemoryOptimizer: (() -> Void)?
 
-    /// Posição das abas na barra de ferramentas.
-    enum Tab: Int { case general = 0, fans = 5, diskCleanup = 8, memoryAdvanced = 9, debloat = 10, about = 11 }
+    /// Posição das abas (a mesma ordem da barra lateral, sem contar os títulos dos grupos).
+    enum Tab: Int {
+        case home = 0
+        case menuBar, sampling, sensors, fans
+        case diskCleanup, memoryAdvanced, optimizer, debloat
+        case general, diagnostics, privacy, about
+    }
+
+    /// Grupos da barra lateral, em ordem (calculado a cada montagem: segue o idioma escolhido).
+    private static var groups: [PrefsSidebarViewController.Group] {
+        [
+            .init(title: L("prefs.group.overview"), tabs: [Tab.home.rawValue]),
+            .init(title: L("prefs.group.monitor"), tabs: [Tab.menuBar, .sampling, .sensors, .fans].map(\.rawValue)),
+            .init(title: L("prefs.group.maintenance"), tabs: [Tab.diskCleanup, .memoryAdvanced, .optimizer, .debloat].map(\.rawValue)),
+            .init(title: L("prefs.group.system"), tabs: [Tab.general, .diagnostics, .privacy, .about].map(\.rawValue))
+        ]
+    }
+    private static let sidebarWidth: CGFloat = 200
 
     init(env: AppEnvironment) {
         self.env = env
@@ -21,22 +38,49 @@ final class PreferencesWindowController: NSObject, NSWindowDelegate {
     }
 
     func show(tab: Tab? = nil) {
-        if window == nil { buildWindow(selectedIndex: tab?.rawValue ?? 0) }
-        else if let tab, let tabs, tab.rawValue < tabs.tabViewItems.count {
-            tabs.selectedTabViewItemIndex = tab.rawValue
-            sidebar?.select(tab.rawValue)
-        }
+        if window == nil { buildWindow(selectedIndex: tab?.rawValue ?? Tab.home.rawValue) }
+        else if let tab { select(tab) }
         NSApp.activate(ignoringOtherApps: true)
         window?.makeKeyAndOrderFront(nil)
     }
 
+    private func select(_ tab: Tab) {
+        guard let tabs, tab.rawValue < tabs.tabViewItems.count else { return }
+        tabs.selectedTabViewItemIndex = tab.rawValue
+        sidebar?.select(tab.rawValue)
+    }
+
+    /// Na mesma ordem de `Tab`.
     private func makePanes() -> [PrefsPaneViewController] {
+        let home = HomePane(env: env)
+        home.onNavigate = { [weak self] destination in self?.navigate(destination) }
         let ram = MemoryAdvancedPane(env: env)
         ram.onOpenOptimizer = { [weak self] in self?.onOpenMemoryOptimizer?() }
-        return [GeneralPrefsPane(env: env), MenuBarPrefsPane(env: env), SamplingPrefsPane(env: env),
-                SensorsPrefsPane(env: env), OptimizerPrefsPane(env: env), FansPrefsPane(env: env),
-                DiagnosticsPrefsPane(env: env), PrivacyPrefsPane(env: env),
-                DiskCleanupPane(env: env), ram, DebloatPane(env: env), AboutPrefsPane(env: env)]
+        let disk = DiskCleanupPane(env: env)
+        diskPane = disk
+        return [home,
+                MenuBarPrefsPane(env: env), SamplingPrefsPane(env: env), SensorsPrefsPane(env: env), FansPrefsPane(env: env),
+                disk, ram, OptimizerPrefsPane(env: env), DebloatPane(env: env),
+                GeneralPrefsPane(env: env), DiagnosticsPrefsPane(env: env), PrivacyPrefsPane(env: env), AboutPrefsPane(env: env)]
+    }
+
+    /// Atalhos da tela Início.
+    private func navigate(_ destination: HomePane.Destination) {
+        switch destination {
+        case .diskOverview: openDisk(.overview)
+        case .diskCaches: openDisk(.cleanup)
+        case .diskLargest: openDisk(.largest)
+        case .diskDuplicates: openDisk(.duplicates)
+        case .memoryOptimizer: onOpenMemoryOptimizer?()
+        case .loginItems: select(.memoryAdvanced)
+        case .debloat: select(.debloat)
+        case .processes: env.openProcessBrowser?()
+        }
+    }
+
+    private func openDisk(_ section: DiskCleanupPane.Section) {
+        diskPane?.show(section: section)
+        select(.diskCleanup)
     }
 
     private func buildWindow(selectedIndex: Int) {
@@ -52,13 +96,13 @@ final class PreferencesWindowController: NSObject, NSWindowDelegate {
         let index = (selectedIndex >= 0 && selectedIndex < titles.count) ? selectedIndex : 0
         tabVC.selectedTabViewItemIndex = index
 
-        let side = PrefsSidebarViewController(items: titles, selected: index) { [weak tabVC] i in
+        let side = PrefsSidebarViewController(items: titles, groups: Self.groups, selected: index) { [weak tabVC] i in
             tabVC?.selectedTabViewItemIndex = i
         }
         let split = NSSplitViewController()
         let sideItem = NSSplitViewItem(sidebarWithViewController: side)
-        sideItem.minimumThickness = 190
-        sideItem.maximumThickness = 190
+        sideItem.minimumThickness = Self.sidebarWidth
+        sideItem.maximumThickness = Self.sidebarWidth
         sideItem.canCollapse = false
         split.addSplitViewItem(sideItem)
         split.addSplitViewItem(NSSplitViewItem(viewController: tabVC))
@@ -68,8 +112,9 @@ final class PreferencesWindowController: NSObject, NSWindowDelegate {
         w.title = L("prefs.window.title")
         w.isReleasedWhenClosed = false
         w.delegate = self
-        w.setContentSize(NSSize(width: 190 + PrefsPaneViewController.contentSize.width, height: PrefsPaneViewController.contentSize.height))
-        w.minSize = NSSize(width: 760, height: 420)
+        w.setContentSize(NSSize(width: Self.sidebarWidth + PrefsPaneViewController.contentSize.width,
+                                height: PrefsPaneViewController.contentSize.height))
+        w.minSize = NSSize(width: 780, height: 460)
         w.setFrameAutosaveName("OptiStatsPreferences")
         w.center()
         tabs = tabVC
@@ -127,15 +172,37 @@ final class AboutPrefsPane: PrefsPaneViewController {
     }
 }
 
-/// Lista lateral de abas (NSTableView em estilo "source list").
+/// Lista lateral de abas agrupadas (NSTableView em estilo "source list"; títulos de grupo não são selecionáveis).
 final class PrefsSidebarViewController: NSViewController, NSTableViewDataSource, NSTableViewDelegate {
+    struct Group {
+        let title: String
+        let tabs: [Int]
+    }
+
+    private enum Row {
+        case header(String)
+        case tab(Int)
+    }
+
     private let items: [(title: String, symbol: String)]
+    private let rows: [Row]
     private let onSelect: (Int) -> Void
     private let table = NSTableView()
     private var initial: Int
 
-    init(items: [(title: String, symbol: String)], selected: Int, onSelect: @escaping (Int) -> Void) {
+    init(items: [(title: String, symbol: String)], groups: [Group], selected: Int, onSelect: @escaping (Int) -> Void) {
         self.items = items; self.onSelect = onSelect; self.initial = selected
+        var rows: [Row] = []
+        var listed = Set<Int>()
+        for group in groups {
+            let tabs = group.tabs.filter { $0 >= 0 && $0 < items.count && !listed.contains($0) }
+            guard !tabs.isEmpty else { continue }
+            rows.append(.header(group.title))
+            for t in tabs { rows.append(.tab(t)); listed.insert(t) }
+        }
+        // Segurança: uma aba fora dos grupos ainda aparece (no fim), nunca some.
+        for t in items.indices where !listed.contains(t) { rows.append(.tab(t)) }
+        self.rows = rows
         super.init(nibName: nil, bundle: nil)
     }
     required init?(coder: NSCoder) { fatalError("init(coder:) não suportado") }
@@ -147,8 +214,8 @@ final class PrefsSidebarViewController: NSViewController, NSTableViewDataSource,
         table.headerView = nil
         table.style = .sourceList
         table.rowSizeStyle = .large
-        table.rowHeight = 34
-        table.intercellSpacing = NSSize(width: 0, height: 3)
+        table.intercellSpacing = NSSize(width: 0, height: 2)
+        table.floatsGroupRows = false
         table.backgroundColor = .clear
         table.columnAutoresizingStyle = .lastColumnOnlyAutoresizingStyle
         table.allowsEmptySelection = false
@@ -164,11 +231,8 @@ final class PrefsSidebarViewController: NSViewController, NSTableViewDataSource,
         icon.heightAnchor.constraint(equalToConstant: 32).isActive = true
         let name = NSTextField.label("OptiStats", font: Theme.title(15))
         let version = (Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String) ?? "1.0"
-        let versionLabel = NSTextField.label(version, font: Theme.number(11), color: Theme.secondaryText)
+        let versionLabel = NSTextField.label(L("prefs.sidebar.version", version), font: Theme.body(11), color: Theme.secondaryText)
         let masthead = NSStackView.horizontal([icon, NSStackView.vertical([name, versionLabel], spacing: 2)], spacing: 10)
-        let separator = NSBox()
-        separator.boxType = .separator
-        separator.translatesAutoresizingMaskIntoConstraints = false
         let scroll = NSScrollView()
         scroll.documentView = table
         scroll.hasVerticalScroller = true
@@ -177,16 +241,12 @@ final class PrefsSidebarViewController: NSViewController, NSTableViewDataSource,
         scroll.borderType = .noBorder
         scroll.translatesAutoresizingMaskIntoConstraints = false
         root.addSubview(masthead)
-        root.addSubview(separator)
         root.addSubview(scroll)
         NSLayoutConstraint.activate([
             masthead.topAnchor.constraint(equalTo: root.topAnchor, constant: 18),
-            masthead.leadingAnchor.constraint(equalTo: root.leadingAnchor, constant: 14),
+            masthead.leadingAnchor.constraint(equalTo: root.leadingAnchor, constant: 16),
             masthead.trailingAnchor.constraint(lessThanOrEqualTo: root.trailingAnchor, constant: -12),
-            separator.topAnchor.constraint(equalTo: masthead.bottomAnchor, constant: 16),
-            separator.leadingAnchor.constraint(equalTo: root.leadingAnchor, constant: 12),
-            separator.trailingAnchor.constraint(equalTo: root.trailingAnchor, constant: -12),
-            scroll.topAnchor.constraint(equalTo: separator.bottomAnchor, constant: 8),
+            scroll.topAnchor.constraint(equalTo: masthead.bottomAnchor, constant: 10),
             scroll.leadingAnchor.constraint(equalTo: root.leadingAnchor, constant: 6),
             scroll.trailingAnchor.constraint(equalTo: root.trailingAnchor, constant: -6),
             scroll.bottomAnchor.constraint(equalTo: root.bottomAnchor, constant: -8)
@@ -199,33 +259,65 @@ final class PrefsSidebarViewController: NSViewController, NSTableViewDataSource,
         select(initial)
     }
 
-    func select(_ index: Int) {
-        guard index >= 0, index < items.count else { return }
-        table.selectRowIndexes(IndexSet(integer: index), byExtendingSelection: false)
+    /// Seleciona a linha da aba `tab` (índice do NSTabViewController).
+    func select(_ tab: Int) {
+        guard let row = rows.firstIndex(where: { if case .tab(let t) = $0 { return t == tab } else { return false } }) else { return }
+        table.selectRowIndexes(IndexSet(integer: row), byExtendingSelection: false)
+        table.scrollRowToVisible(row)
     }
 
-    func numberOfRows(in tableView: NSTableView) -> Int { items.count }
+    func numberOfRows(in tableView: NSTableView) -> Int { rows.count }
+
+    func tableView(_ tableView: NSTableView, isGroupRow row: Int) -> Bool {
+        if case .header = rows[row] { return true }
+        return false
+    }
+
+    func tableView(_ tableView: NSTableView, shouldSelectRow row: Int) -> Bool {
+        if case .tab = rows[row] { return true }
+        return false
+    }
+
+    func tableView(_ tableView: NSTableView, heightOfRow row: Int) -> CGFloat {
+        if case .header = rows[row] { return row == 0 ? 22 : 30 }
+        return 30
+    }
 
     func tableView(_ tableView: NSTableView, viewFor tableColumn: NSTableColumn?, row: Int) -> NSView? {
-        let item = items[row]
-        let image = NSImageView(image: NSImage(systemSymbolName: item.symbol, accessibilityDescription: nil) ?? NSImage())
-        image.contentTintColor = Theme.secondaryText
-        image.symbolConfiguration = NSImage.SymbolConfiguration(pointSize: 15, weight: .regular)
-        let label = NSTextField.label(item.title, font: Theme.body(12))
-        label.toolTip = item.title
-        label.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
-        let stack = NSStackView(views: [image, label])
-        stack.orientation = .horizontal
-        stack.alignment = .centerY
-        stack.spacing = 8
-        stack.edgeInsets = NSEdgeInsets(top: 4, left: 5, bottom: 4, right: 5)
-        image.widthAnchor.constraint(equalToConstant: 20).isActive = true
-        image.heightAnchor.constraint(equalToConstant: 20).isActive = true
-        return stack
+        switch rows[row] {
+        case .header(let title):
+            let label = NSTextField.label(title, font: Theme.caption(11), color: Theme.secondaryText)
+            label.setAccessibilityRole(.staticText)
+            let container = NSView()
+            container.addSubview(label)
+            NSLayoutConstraint.activate([
+                label.leadingAnchor.constraint(equalTo: container.leadingAnchor, constant: 8),
+                label.trailingAnchor.constraint(lessThanOrEqualTo: container.trailingAnchor, constant: -6),
+                label.bottomAnchor.constraint(equalTo: container.bottomAnchor, constant: -3)
+            ])
+            return container
+        case .tab(let index):
+            let item = items[index]
+            let image = NSImageView(image: NSImage(systemSymbolName: item.symbol, accessibilityDescription: nil) ?? NSImage())
+            image.contentTintColor = Theme.secondaryText
+            image.symbolConfiguration = NSImage.SymbolConfiguration(pointSize: 14, weight: .regular)
+            let label = NSTextField.label(item.title, font: Theme.body(12.5))
+            label.toolTip = item.title
+            label.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+            let stack = NSStackView(views: [image, label])
+            stack.orientation = .horizontal
+            stack.alignment = .centerY
+            stack.spacing = 8
+            stack.edgeInsets = NSEdgeInsets(top: 3, left: 6, bottom: 3, right: 5)
+            image.widthAnchor.constraint(equalToConstant: 20).isActive = true
+            image.heightAnchor.constraint(equalToConstant: 20).isActive = true
+            return stack
+        }
     }
 
     func tableViewSelectionDidChange(_ notification: Notification) {
         let row = table.selectedRow
-        if row >= 0 { onSelect(row) }
+        guard row >= 0, row < rows.count, case .tab(let index) = rows[row] else { return }
+        onSelect(index)
     }
 }

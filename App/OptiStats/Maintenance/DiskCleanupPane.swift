@@ -12,7 +12,8 @@ final class DiskCleanupPane: PrefsPaneViewController {
     private static let maxRowsPerCategory = 40
     private static let maxRows = 100
 
-    private enum Section: String, CaseIterable {
+    /// Seções do painel (a ordem é a do seletor no topo).
+    enum Section: String, CaseIterable {
         case overview, folders, largest, types, old, duplicates, apps, cleanup
     }
 
@@ -51,6 +52,13 @@ final class DiskCleanupPane: PrefsPaneViewController {
         f.timeStyle = .none
         return f
     }()
+
+    /// Abre direto numa seção (atalhos da tela Início). Não inicia nenhuma varredura sozinho.
+    func show(section: Section) {
+        guard section != self.section else { return }
+        self.section = section
+        rebuildSoon()
+    }
 
     override var paneTitle: String { L("maint.tab.disk") }
     override var symbolName: String { "internaldrive" }

@@ -2,6 +2,16 @@ name: CI
 on:
   push:
   pull_request:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Replace the published 1.0 release after all checks pass
+        type: boolean
+        default: false
+      expected_commit:
+        description: Exact main commit to publish (required when publishing)
+        type: string
+        required: false
 
 permissions:
   contents: read
@@ -96,3 +106,43 @@ jobs:
               gh release upload "$GITHUB_REF_NAME" "dist/$file"
             fi
           done
+
+  release-publish:
+    if: github.event_name == 'workflow_dispatch' && inputs.publish && github.ref == 'refs/heads/main'
+    needs: [core-linux, macos]
+    runs-on: ubuntu-24.04
+    concurrency:
+      group: publish-1.0
+      cancel-in-progress: false
+    permissions:
+      contents: write
+      actions: write
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v7
+        with:
+          name: macos-dmg
+          path: dist
+      - name: Update the single published 1.0 release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EXPECTED_COMMIT: ${{ inputs.expected_commit }}
+        run: |
+          set -euo pipefail
+          [[ "$EXPECTED_COMMIT" == "$GITHUB_SHA" ]]
+          [[ "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)" == "$GITHUB_SHA" ]]
+          version=$(jq -er .version scripts/release-version.json)
+          [[ "$version" == "1.0" ]]
+          asset="$(jq -er .artifact_name scripts/release-version.json)-$version.dmg"
+          (cd dist && sha256sum -c "$asset.sha256")
+          gh release view v1.0 --json isDraft,isPrerelease,assets > release.json
+          jq -e '(.isDraft | not) and (.isPrerelease | not)' release.json
+          gh api --method PATCH "repos/$GITHUB_REPOSITORY/git/refs/tags/v1.0" \
+            -f sha="$GITHUB_SHA" -F force=true
+          gh release upload v1.0 "dist/$asset" "dist/$asset.sha256" --clobber
+          gh release edit v1.0 --title 'Silicon System Monitor 1.0 for macOS' \
+            --notes-file docs/RELEASE-1.0.md --latest
+          gh release view v1.0 --json assets --jq '.assets[].name' | sort > actual-assets.txt
+          printf '%s\n' "$asset" "$asset.sha256" | sort > expected-assets.txt
+          diff -u expected-assets.txt actual-assets.txt
+          gh workflow run pages.yml --ref main

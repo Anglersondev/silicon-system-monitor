@@ -6,6 +6,10 @@
 
 [Download for macOS](https://github.com/Anglersondev/silicon-system-monitor/releases) · [Português do Brasil](README.pt-BR.md) · [Report an issue](https://github.com/Anglersondev/silicon-system-monitor/issues/new)
 
+## Home overview
+
+Open **Preferences → Home** for CPU, memory, free disk space and battery or power cards, CPU/GPU history, attention notices and eight quick actions. The grouped sidebar organizes monitoring, maintenance and system settings. Home uses the existing collectors and history, and stops requesting readings when the window is hidden or minimized.
+
 ## What you can monitor
 
 | Area | What Silicon System Monitor shows |

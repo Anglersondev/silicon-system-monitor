@@ -187,20 +187,24 @@ final class StatusItemController: NSObject {
         return entry.primaryKind
     }
 
-    /// Abre o painel do módulo `kind` (usa o item da barra que o mostra; senão o primeiro). Sem itens: nada.
+    /// Abre o painel do módulo `kind` no item da barra que o mostra. Se nenhum item mostra esse módulo,
+    /// abre só o painel pedido ancorado no primeiro item (antes abria o painel desse item, de outro módulo).
+    /// Sem itens: nada.
     func openPopover(for kind: WidgetKind) {
-        guard let entry = entries.first(where: { $0.configs.contains { $0.kind == kind } }) ?? entries.first else {
-            NSSound.beep(); return
+        if let entry = entries.first(where: { $0.configs.contains { $0.kind == kind } }) {
+            presentPopover(for: entry, kind: kind)
+        } else if let first = entries.first {
+            presentPopover(for: first, kind: kind, standalone: true)
+        } else {
+            NSSound.beep()
         }
-        let shown = entry.configs.contains { $0.kind == kind } ? kind : entry.primaryKind
-        presentPopover(for: entry, kind: shown)
     }
 
-    private func presentPopover(for entry: Entry, kind: WidgetKind) {
+    private func presentPopover(for entry: Entry, kind: WidgetKind, standalone: Bool = false) {
         closePopover()
         guard let button = entry.item.button else { return }
         let newHost: PopoverHost
-        if entry.configs.count > 1 {
+        if entry.configs.count > 1 && !standalone {
             let panels = entry.configs.map { (title: PrefsText.kindName($0.kind), controller: PopoverRegistry.make($0.kind, env: env)) }
             let index = entry.configs.firstIndex { $0.kind == kind } ?? 0
             newHost = PopoverHost(combined: CombinedPopoverContainer(panels: panels, selected: index))

@@ -1,13 +1,13 @@
 import Cocoa
 import OptiStatsCore
 
-/// Memória: uso, pressão, swap, composição, fórmulas, atividade, principais apps agrupados e gerenciador (otimizador seguro).
+/// Memória: uso em destaque com a pressão no cabeçalho, composição, principais apps, gerenciador (otimizador seguro)
+/// e, em "Detalhes técnicos", a escala de pressão, as fórmulas, a atividade e o histórico.
 final class MemoryPopover: StatPopover {
-    private let ring = RingGaugeView(size: 92)
-    private let usedRow = KeyValueRowView(title: L("mem.used"))
-    private let availableRow = KeyValueRowView(title: L("mem.available"))
-    private let totalRow = KeyValueRowView(title: L("mem.total"))
-    private let swapRow = KeyValueRowView(title: L("mem.swap"))
+    private let pressurePill = StatusPillView()
+    private let usedValue = NSTextField.label(font: Theme.number(26, weight: .semibold))
+    private let usedCaption = NSTextField.label(L("mem.hero.used"), font: Theme.body(12), color: Theme.secondaryText)
+    private let usageDetail = Fmt.note("", lines: 2, size: 11)
     private let pressureGauge = PressureGaugeView()
     private let compositionBar = SegmentedBarView(height: 10)
     private let appRow = KeyValueRowView(title: L("mem.app"), dotColor: NSColor.systemBlue)
@@ -36,10 +36,22 @@ final class MemoryPopover: StatPopover {
 
     override var lastDataTimestamp: TimeInterval? { env.store.memory?.timestamp }
 
+    override func headerAccessories() -> [NSView] {
+        pressurePill.isHidden = true
+        return [pressurePill]
+    }
+
     override func buildBody() {
         pressureGauge.labels = (L("mem.pressure.normal"), L("mem.pressure.attention"), L("mem.pressure.high"))
-        body.addFullWidth(makeSection(L("mem.section.usage"), [makeGaugeLayout(ring, [usedRow, availableRow, totalRow, swapRow])]))
-        body.addFullWidth(makeSection(L("mem.section.pressure"), [pressureGauge]))
+        let hero = NSStackView.horizontal([usedValue, usedCaption], spacing: 6)
+        hero.alignment = .firstBaseline
+        body.addFullWidth(makeSection(L("mem.section.usage"), [hero, usageDetail]))
+        body.addFullWidth(makeSection(L("mem.section.composition"), [compositionBar, appRow, wiredRow, compressedRow, cachedRow]))
+        allProcessesButton.bezelStyle = .rounded
+        allProcessesButton.controlSize = .small
+        allProcessesButton.target = self
+        allProcessesButton.action = #selector(openAllProcesses)
+        body.addFullWidth(makeSection(L("mem.section.top"), [appPool.stack, appNote, allProcessesButton]))
         body.addFullWidth(makeSection(L("opt.section"), [optimizer]))
         detailsToggle.setButtonType(.pushOnPushOff)
         detailsToggle.bezelStyle = .disclosure
@@ -49,18 +61,13 @@ final class MemoryPopover: StatPopover {
         body.addFullWidth(NSStackView.horizontal([detailsToggle, NSTextField.label(L("mem.details"), font: Theme.caption(11))], spacing: 6))
         technicalDetails.isHidden = true
         body.addFullWidth(technicalDetails)
-        technicalDetails.addFullWidth(makeSection(L("mem.section.composition"), [
-            compositionBar, appRow, wiredRow, compressedRow, cachedRow, freeRow,
-            Fmt.note(L("mem.formulaNote"), lines: 5, size: 10), altRow]))
+        technicalDetails.addFullWidth(makeSection(L("mem.section.pressure"), [pressureGauge]))
+        technicalDetails.addFullWidth(makeSection(L("mem.section.formulas"), [
+            freeRow, Fmt.note(L("mem.formulaNote"), lines: 5, size: 10), altRow]))
         activitySection = makeSection(L("mem.section.activity"), [swapInRow, swapOutRow, compressRow])
         technicalDetails.addFullWidth(activitySection)
         chartSection = makeSection(L("mem.section.history"), [chart])
         technicalDetails.addFullWidth(chartSection)
-        allProcessesButton.bezelStyle = .rounded
-        allProcessesButton.controlSize = .small
-        allProcessesButton.target = self
-        allProcessesButton.action = #selector(openAllProcesses)
-        body.addFullWidth(makeSection(L("mem.section.top"), [appPool.stack, appNote, allProcessesButton]))
         chart.fixedRange = 0...100
         altRow.toolTip = L("mem.altFormulaTip")
         optimizer.onLayoutChange = { [weak self] in self?.updatePreferredSize() }
@@ -74,24 +81,27 @@ final class MemoryPopover: StatPopover {
     }
 
     override func render() {
-        guard let m = env.store.memory else { showEmpty(L("mem.empty")); return }
+        guard let m = env.store.memory else {
+            pressurePill.isHidden = true
+            showEmpty(L("mem.empty"))
+            return
+        }
         showEmpty(nil)
         let band = PressureBand(m.pressure)
 
-        ring.fraction = m.usedFraction
-        ring.color = band == .unknown ? Theme.usageColor(m.usedFraction) : Theme.pressureColor(band)
-        ring.centerText = Fmt.percent(m.usedFraction)
-        ring.subtitle = L("mem.used")
-        ring.setAccessibilityLabel("\(L("mem.used")): \(Fmt.percent(m.usedFraction))")
-
-        usedRow.value = Fmt.bytes(m.usedBytes)
-        availableRow.value = Fmt.bytes(m.availableBytes)
-        totalRow.value = Fmt.bytes(m.totalBytes)
+        usedValue.setText(Fmt.bytes(m.usedBytes))
+        usedValue.setAccessibilityLabel("\(L("mem.used")): \(Fmt.bytes(m.usedBytes)) (\(Fmt.percent(m.usedFraction)))")
+        let swap: String
         if let s = m.swap {
-            swapRow.value = s.totalBytes > 0 ? L("mem.swapValue", Fmt.bytes(s.usedBytes), Fmt.bytes(s.totalBytes)) : Fmt.bytes(s.usedBytes)
+            swap = s.totalBytes > 0 ? L("mem.swapValue", Fmt.bytes(s.usedBytes), Fmt.bytes(s.totalBytes)) : Fmt.bytes(s.usedBytes)
         } else {
-            swapRow.value = Fmt.dash
+            swap = Fmt.dash
         }
+        usageDetail.setText(L("mem.hero.detail", Fmt.bytes(m.totalBytes), Fmt.bytes(m.availableBytes), swap))
+
+        pressurePill.isHidden = band == .unknown
+        pressurePill.text = L("mem.hero.pressure", HomePane.pressureName(band))
+        pressurePill.color = Theme.pressureColor(band)
 
         pressureGauge.band = band
         pressureGauge.setAccessibilityLabel(L("mem.section.pressure"))

@@ -101,3 +101,51 @@ extension NSTextField {
 final class FlippedView: NSView {
     override var isFlipped: Bool { true }
 }
+
+/// Etiqueta de estado: ponto colorido e texto sobre um fundo levemente tingido.
+/// O texto usa a cor de rótulo do sistema (legível no Claro e no Escuro); a cor só tinge o ponto e o fundo.
+final class StatusPillView: NSView {
+    private let dot = ColorDotView(size: 7)
+    private let label = NSTextField.label(font: Theme.caption(11), color: Theme.primaryText)
+
+    var color: NSColor = Theme.track {
+        didSet { dot.color = color; needsDisplay = true }
+    }
+    var text: String = "" {
+        didSet {
+            guard text != oldValue else { return }
+            label.stringValue = text
+            setAccessibilityLabel(text)
+        }
+    }
+
+    init() {
+        super.init(frame: .zero)
+        translatesAutoresizingMaskIntoConstraints = false
+        dot.color = color
+        let row = NSStackView.horizontal([dot, label], spacing: 5)
+        addSubview(row)
+        NSLayoutConstraint.activate([
+            row.topAnchor.constraint(equalTo: topAnchor, constant: 3),
+            row.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -3),
+            row.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 8),
+            row.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -9)
+        ])
+        setContentHuggingPriority(.required, for: .horizontal)
+        setContentCompressionResistancePriority(.required, for: .horizontal)
+        setAccessibilityElement(true)
+        setAccessibilityRole(.staticText)
+    }
+    required init?(coder: NSCoder) { fatalError("init(coder:) não suportado") }
+
+    override func draw(_ dirtyRect: NSRect) {
+        let r = bounds.insetBy(dx: 0.5, dy: 0.5)
+        let path = NSBezierPath(roundedRect: r, xRadius: r.height / 2, yRadius: r.height / 2)
+        color.withAlphaComponent(0.16).setFill()
+        path.fill()
+    }
+    override func viewDidChangeEffectiveAppearance() {
+        super.viewDidChangeEffectiveAppearance()
+        needsDisplay = true
+    }
+}
