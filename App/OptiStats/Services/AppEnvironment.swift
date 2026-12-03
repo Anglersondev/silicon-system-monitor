@@ -15,6 +15,8 @@ final class AppEnvironment {
     let growth = GrowthDetector()
     /// Controle (opcional) de ventoinhas pelo helper. Criado sob demanda; nada roda até o usuário habilitar.
     private(set) lazy var fanControl = FanControlManager(env: self)
+    /// Iniciar com o macOS: o estado do SMAppService é a fonte da verdade; a preferência só o espelha.
+    private(set) lazy var loginItem = LaunchAtLoginController(service: platform.launchAtLogin)
 
     private(set) var powerContext: PowerContext
     /// Repouso/bloqueio: só amostra com o Mac acordado e desbloqueado (acessado só na fila principal).
@@ -69,8 +71,18 @@ final class AppEnvironment {
             guard let self, let snap = self.store.processes else { return }
             self.growth.record(groups: snap.byMemory, at: snap.timestamp)
         })
+        syncLaunchAtLoginPreference()
         applyPreferences()
         fanControl.start()
+    }
+
+    /// Alinha a preferência ao estado real do item de início (removido nos Ajustes do Sistema, app movido,
+    /// atualizado ou aberto de outro local). Nunca registra de novo por conta própria. Uma leitura, sem timer.
+    func syncLaunchAtLoginPreference() {
+        let status = loginItem.status
+        if let value = LaunchAtLoginController.reconciledPreference(stored: preferences.current.launchAtLogin, status: status) {
+            preferences.update { $0.launchAtLogin = value }
+        }
     }
 
     func stop() {
@@ -154,7 +166,7 @@ final class AppEnvironment {
         let m = preferences.current.memory
         return ProtectionPolicy(userProtectedBundleIDs: m.userProtectedBundleIDs,
                                 userUnprotectedBundleIDs: m.userUnprotectedBundleIDs,
-                                ownBundleIdentifier: Bundle.main.bundleIdentifier ?? "app.optistats.OptiStats")
+                                ownBundleIdentifier: Bundle.main.bundleIdentifier ?? "dev.optistats.OptiStats")
     }
 
     func currentAdvice(reviewIdleApps: Bool = false) -> Advice {

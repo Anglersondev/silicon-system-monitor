@@ -140,7 +140,7 @@ jobs:
           gh api --method PATCH "repos/$GITHUB_REPOSITORY/git/refs/tags/v1.0" \
             -f sha="$GITHUB_SHA" -F force=true
           gh release upload v1.0 "dist/$asset" "dist/$asset.sha256" --clobber
-          gh release edit v1.0 --title 'Silicon System Monitor 1.0 for macOS' \
+          gh release edit v1.0 --title 'Silicon System Monitor 1.0' \
             --notes-file docs/RELEASE-1.0.md --latest
           gh release view v1.0 --json assets --jq '.assets[].name' | sort > actual-assets.txt
           printf '%s\n' "$asset" "$asset.sha256" | sort > expected-assets.txt

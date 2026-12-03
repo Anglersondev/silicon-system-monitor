@@ -36,6 +36,9 @@ final class ProcessBrowserWindowController: NSObject, NSWindowDelegate, NSTableV
     private var timer: DispatchSourceTimer?
     private let queue = DispatchQueue(label: "dev.optistats.procbrowser", qos: .utility)
     private let calculator = ProcessCPUCalculator()   // só acessado em `queue`
+    /// Nome e caminho não mudam durante a vida de um processo (pid + horário de início): evita ~2 chamadas
+    /// proc_pidpath/proc_name por processo a cada 3 s. Só acessado em `queue`; podado a cada amostra.
+    private var staticInfo: [ProcessIdentity: (name: String, path: String?)] = [:]
     private let timebase = Sys.machTimebase
     private var userNames: [UInt32: String] = [:]
     private var grouped = true
@@ -155,7 +158,10 @@ final class ProcessBrowserWindowController: NSObject, NSWindowDelegate, NSTableV
     private func pauseSampling() {
         guard timer != nil else { return }
         timer?.cancel(); timer = nil
-        queue.async { [calculator] in _ = calculator.update(cpuTimeNs: [:], at: 0) }
+        queue.async { [weak self, calculator] in
+            _ = calculator.update(cpuTimeNs: [:], at: 0)
+            self?.staticInfo.removeAll()
+        }
     }
 
     private func sample() {
@@ -169,13 +175,21 @@ final class ProcessBrowserWindowController: NSObject, NSWindowDelegate, NSTableV
             guard let bsd = ProcReader.bsdInfo(pid) else { continue }
             let identity = ProcessIdentity(pid: pid, startTime: ProcReader.startTime(bsd))
             guard let ru = ProcReader.rusage(pid) else { denied += 1; continue }
-            let path = ProcReader.path(pid)
-            let name = ProcReader.name(pid) ?? path.map { ($0 as NSString).lastPathComponent } ?? "pid \(pid)"
+            let info: (name: String, path: String?)
+            if let cached = staticInfo[identity] {
+                info = cached
+            } else {
+                let path = ProcReader.path(pid)
+                info = (ProcReader.name(pid) ?? path.map { ($0 as NSString).lastPathComponent } ?? "pid \(pid)", path)
+                staticInfo[identity] = info
+            }
+            let path = info.path, name = info.name
             let ns = timebase.nanoseconds(ru.ri_user_time &+ ru.ri_system_time)
             cpuNs[identity] = ns
             samples.append(ProcessSample(identity: identity, name: name, executablePath: path, uid: bsd.pbi_uid,
                                          footprintBytes: ru.ri_phys_footprint, residentBytes: ru.ri_resident_size, cpuTimeNs: ns))
         }
+        if staticInfo.count > cpuNs.count { staticInfo = staticInfo.filter { cpuNs[$0.key] != nil } }
         var cpu: [ProcessIdentity: Double] = [:]
         for r in calculator.update(cpuTimeNs: cpuNs, at: now) { cpu[r.identity] = r.coresBusy }
 

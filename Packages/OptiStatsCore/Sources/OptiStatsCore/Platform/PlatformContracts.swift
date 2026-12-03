@@ -63,7 +63,6 @@ public protocol PlatformServices: AnyObject {
     var selfMeter: SelfUsageMeasuring { get }
     var memoryProbe: MemoryProbe { get }
     var fanActuator: FanActuator { get }
-    /// Inicia no login (SMAppService.mainApp). Lança erro com mensagem apresentável.
-    func setLaunchAtLogin(_ enabled: Bool) throws
-    func isLaunchAtLoginEnabled() -> Bool
+    /// Iniciar com o macOS (SMAppService.mainApp). Os quatro estados reais são expostos; ver `LaunchAtLoginController`.
+    var launchAtLogin: LaunchAtLoginService { get }
 }

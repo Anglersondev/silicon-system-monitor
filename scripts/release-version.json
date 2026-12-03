@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "build": "2",
+  "build": "3",
   "minimum_macos": "13.0",
   "product_name": "Silicon System Monitor",
   "artifact_name": "Silicon-System-Monitor"

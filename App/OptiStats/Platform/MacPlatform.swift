@@ -52,28 +52,28 @@ final class MacPlatform: PlatformServices {
         ]
     }
 
-    // MARK: Iniciar no login (SMAppService)
+    // MARK: Iniciar com o macOS (SMAppService)
 
-    func setLaunchAtLogin(_ enabled: Bool) throws {
-        do {
-            if enabled {
-                if SMAppService.mainApp.status != .enabled { try SMAppService.mainApp.register() }
-            } else if SMAppService.mainApp.status == .enabled {
-                try SMAppService.mainApp.unregister()
-            }
-        } catch {
-            throw PlatformError.launchAtLogin(error.localizedDescription)
-        }
-    }
-
-    func isLaunchAtLoginEnabled() -> Bool { SMAppService.mainApp.status == .enabled }
+    private let loginItem = MacLaunchAtLoginService()
+    var launchAtLogin: LaunchAtLoginService { loginItem }
 }
 
-enum PlatformError: LocalizedError {
-    case launchAtLogin(String)
-    var errorDescription: String? {
-        switch self {
-        case .launchAtLogin(let detail): return L("platform.error.launchAtLogin", detail)
+/// `SMAppService.mainApp` (macOS 13+). Sem LaunchAgent próprio: o macOS registra o próprio app como item de início.
+final class MacLaunchAtLoginService: LaunchAtLoginService {
+    var status: LaunchAtLoginStatus {
+        switch SMAppService.mainApp.status {
+        case .enabled: return .enabled
+        case .requiresApproval: return .requiresApproval
+        case .notFound: return .notFound
+        case .notRegistered: return .notRegistered
+        @unknown default: return .notRegistered
         }
     }
+
+    // Os erros chegam como NSError do ServiceManagement; a interface os apresenta com o próprio texto localizado.
+    func register() throws { try SMAppService.mainApp.register() }
+    func unregister() throws { try SMAppService.mainApp.unregister() }
+
+    /// Ajustes do Sistema → Geral → Itens de Início.
+    func openSystemSettingsLoginItems() { SMAppService.openSystemSettingsLoginItems() }
 }

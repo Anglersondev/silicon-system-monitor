@@ -40,8 +40,10 @@ SOFTWARE.
 
 ## mac-os-debloat — https://github.com/OleksandrKrupko/mac-os-debloat (MIT)
 
-O arquivo `App/OptiStats/Resources/debloat-catalog.txt` é uma cópia do catálogo `EMBEDDED_LABELS` desse projeto (lista de serviços launchd com
-comentários e presets). O app o lê para exibir e aplicar a escolha do usuário; o código do autor não é reutilizado.
+O Silicon System Monitor não contém código, catálogo nem cópia desse projeto. A ação "macOS Debloat" apenas abre o Terminal e executa o
+comando publicado pelo autor (`curl -fsSL https://raw.githubusercontent.com/OleksandrKrupko/mac-os-debloat/main/debloat | python3`), que baixa
+o utilitário diretamente do repositório oficial. Versões anteriores incluíam uma cópia do catálogo `EMBEDDED_LABELS`; o crédito e a licença
+abaixo são mantidos.
 
 MIT License
 

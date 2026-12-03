@@ -1,46 +1,33 @@
-**Updated November 30, 2026 · Version 1.0**
+# Silicon System Monitor 1.0
 
-A native macOS menu bar monitor for Apple silicon, built with Swift and AppKit. This update brings a new Home overview and the supplied audit v3 improvements to Silicon System Monitor.
+## Português brasileiro
 
-## What’s new
+Monitor nativo para a barra de menus do macOS, feito para Apple Silicon. Esta é a entrega oficial com as correções da auditoria de dezembro de 2026.
 
-- **Home overview:** CPU, memory, free disk space and battery or power cards, CPU/GPU history, attention notices and eight quick actions.
-- **Cleaner navigation:** grouped Preferences sidebar and a simplified memory popover.
-- **Fixes:** opening the memory optimizer without a RAM menu bar indicator, plus selective battery registry reads.
-- **Monitoring:** CPU, GPU, RAM, temperatures, fans, battery, power, disk and network; optional fan control on supported Macs.
-- **Languages:** English and Brazilian Portuguese.
+- **Iniciar com o macOS corrigido:** a preferência acompanha o estado real do sistema, informa quando falta aprovação e permite abrir Itens de Início. Restaurar os padrões confirma a remoção do registro e informa eventuais falhas.
+- **macOS Debloat oficial no Terminal:** o gerenciamento interno de serviços e seu catálogo foram removidos. O atalho na tela Início explica o comando e pede confirmação antes de abrir o utilitário oficial em uma sessão interativa do Terminal.
+- **Menos trabalho em segundo plano:** capacidade dos volumes reaproveitada por até 30 segundos e nomes de processos armazenados por identidade. Sem novos timers ou coletores.
+- **Rede corrigida:** os totais da sessão continuam acumulando quando o contador de uma interface reinicia, por exemplo ao reconectar um adaptador.
+- Nome Silicon System Monitor na barra lateral. Mantidas a tela Início, os gráficos, os sensores, as ferramentas de memória/disco e o controle opcional das ventoinhas.
 
-## Download and install
+**Instalação:** baixe `Silicon-System-Monitor-1.0.dmg`, abra a imagem e arraste **Silicon System Monitor.app** para **Aplicativos**, substituindo a cópia anterior. Requer macOS 13 ou posterior e Apple Silicon. A assinatura é ad hoc, sem notarização Apple; se o macOS bloquear a abertura, use Ajustes do Sistema → Privacidade e Segurança. Para controle manual das ventoinhas, atualize o helper em Preferências → Ventoinhas.
 
-Requires **Apple silicon and macOS 13 Ventura or later**. Download `Silicon-System-Monitor-1.0.dmg` and its `.sha256` file below. Verify the download, quit the previous app, then drag **Silicon System Monitor** into **Applications**.
+Quem usou o Debloat interno mantém seu registro em `~/Library/Application Support/OptiStats/debloat-snapshot.json`. A atualização preserva esse arquivo; os serviços podem ser reativados no utilitário oficial. O novo atalho não restaura nem aplica configurações automaticamente.
 
-```sh
-shasum -a 256 -c Silicon-System-Monitor-1.0.dmg.sha256
-```
+## English
 
-The app is signed ad hoc, without Apple notarization. Sensor availability and fan control vary by Mac; fan writes require the optional helper.
+Native macOS menu bar monitoring for Apple Silicon. This official release includes the December 2026 audit fixes.
 
-## Validation
+- Launch at login reflects the actual system registration, explains pending approval and verifies removal when resetting preferences.
+- The embedded Debloat manager and catalog have been removed. The Home shortcut explains the command and asks for confirmation before opening the official macOS Debloat tool in an interactive Terminal session.
+- Volume capacity is cached for up to 30 seconds and process names are cached by identity, without adding timers or collectors.
+- Network session totals survive interface counter resets, including adapter reconnections.
+- The sidebar displays Silicon System Monitor. Home, charts, sensors, memory/disk tools and optional fan controls remain available.
 
-244 Core tests passed on Linux and both macOS CI environments. Both Xcode builds and 47 hardware regression checks per macOS environment passed. Hardware regression checks do not write to physical fans.
+**Install:** open `Silicon-System-Monitor-1.0.dmg` and drag **Silicon System Monitor.app** to **Applications**, replacing the previous copy. Requires macOS 13 or later and Apple Silicon. Ad-hoc signed, not Apple notarized. If blocked, allow opening in System Settings → Privacy & Security. Update the optional helper in Preferences → Fans if you use manual fan control.
 
-## Português do Brasil
+Existing `~/Library/Application Support/OptiStats/debloat-snapshot.json` files are preserved. Previously disabled services can be re-enabled using the official tool; the shortcut never applies or restores settings automatically.
 
-**Atualizado em 30/11/2026 · Versão 1.0**
+See [the December audit](AUDITORIA-2026-12.md) and [release validation](VALIDACAO-1.0.md) for verification scope.
 
-Monitor nativo para Apple Silicon, com CPU, GPU, RAM, temperaturas, ventoinhas, bateria, consumo, disco e rede na barra de menus.
-
-### Novidades
-
-- **Tela Início:** resumo do Mac, histórico de CPU/GPU, avisos e oito ações rápidas.
-- **Interface organizada:** barra lateral agrupada e painel de memória simplificado.
-- **Correções:** abertura do otimizador sem indicador de RAM na barra e leitura seletiva dos dados da bateria. Inclui as melhorias da auditoria v3.
-- **Validação:** 244 testes aprovados no Linux e nos dois ambientes macOS; builds Xcode e verificações de hardware aprovados.
-
-### Instalação
-
-Baixe o **DMG** e o **SHA-256** nos arquivos abaixo. Confira o hash com o comando acima, feche o app anterior e arraste o novo para **Aplicativos**. Requer **Apple Silicon e macOS 13 ou posterior**. Assinatura ad hoc, sem notarização da Apple; sensores e controle de ventoinhas dependem do hardware.
-
-Esta atualização substitui o instalador anterior e mantém apenas a release pública **1.0**.
-
-[Português](https://github.com/Anglersondev/silicon-system-monitor/blob/main/README.pt-BR.md) · [English](https://github.com/Anglersondev/silicon-system-monitor/blob/main/README.md) · [Website](https://anglersondev.github.io/silicon-system-monitor/) · [MIT license](https://github.com/Anglersondev/silicon-system-monitor/blob/main/LICENSE)
+Built by [Anglerson](https://github.com/Anglersondev). [Third-party notices](../THIRD_PARTY_NOTICES.md).

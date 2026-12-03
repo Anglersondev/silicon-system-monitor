@@ -54,7 +54,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         preferencesController?.show(tab: tab)
     }
 
-    /// Manutenção vive como abas dentro de Preferências (Disco e cache, RAM avançada, Debloat).
+    /// Manutenção vive como abas dentro de Preferências (Disco e cache, RAM avançada, Otimizador).
     func showMaintenance() { showPreferences(tab: .diskCleanup) }
 
     func showProcessBrowser() {

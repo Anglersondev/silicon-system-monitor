@@ -12,4 +12,3 @@
 "platform.reason.noElectrical" = "No electrical sensors available on this Mac";
 "platform.reason.noPower" = "Power readings are not available on this Mac";
 "platform.fan.readonly" = "Fan control is not available in this version (read-only)";
-"platform.error.launchAtLogin" = "Could not change launch at login: %@";

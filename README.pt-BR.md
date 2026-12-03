@@ -27,7 +27,14 @@ Escolha um perfil de amostragem econômico, equilibrado, em tempo real ou person
 - **Controle de ventoinhas.** A leitura de RPM funciona no modo somente leitura por padrão. Nos Macs compatíveis, o componente auxiliar habilita os modos Manual, 100% e Smart Boost. Selecione Automático para devolver o controle ao macOS. O Smart Boost também volta para Automático quando a leitura de RPM deixa de ser atualizada ou a pressão térmica chega ao nível crítico.
 - **Revisão de memória.** Consulte os apps que mais usam RAM, revise apps grandes que ficaram em segundo plano e escolha quais devem receber um pedido normal de encerramento. Processos essenciais e apps protegidos ficam fora dessa seleção.
 - **Revisão de armazenamento.** Consulte o uso do disco e analise caches e candidatos à limpeza antes de escolher o que mandar para a Lixeira.
-- **Debloat.** Revise as alterações opcionais nos serviços do macOS antes de aplicar. O app mantém um registro de restauração para as mudanças compatíveis. Desativar um serviço pode afetar recursos do macOS, então consulte a descrição antes de aplicar.
+- **Iniciar com o macOS.** Ative **Preferências → Geral → Iniciar com o macOS** para o monitoramento começar na barra de menus depois do login, sem abrir janelas. Vem desligado em instalações novas e usa os itens de início do macOS (`SMAppService`). Se o macOS pedir aprovação, o app avisa e abre **Ajustes do Sistema → Geral → Itens de Início**.
+- **macOS Debloat.** **Início → macOS Debloat** abre o Terminal e executa o comando oficial publicado pelo autor do [mac-os-debloat](https://github.com/OleksandrKrupko/mac-os-debloat):
+
+  ```sh
+  curl -fsSL https://raw.githubusercontent.com/OleksandrKrupko/mac-os-debloat/main/debloat | python3
+  ```
+
+  O comando baixa e executa a branch `main` atual do GitHub. O Silicon System Monitor apenas abre o Terminal: não inclui o script, não pede sua senha, não usa `sudo` e não aplica presets. O próprio utilitário oficial mostra as opções e os pedidos de senha. O projeto documenta suporte ao macOS 26 e 27 e emite um aviso nas outras versões, então ele não está validado em todas as versões do macOS que o Silicon System Monitor suporta. Serviços desativados pelo Debloat interno de versões anteriores continuam como estão. O registro de restauração permanece em `~/Library/Application Support/OptiStats/debloat-snapshot.json`, e o utilitário oficial pode reativá-los.
 
 ## Compatibilidade
 
@@ -38,7 +45,7 @@ Escolha um perfil de amostragem econômico, equilibrado, em tempo real ou person
 | Idiomas | Português brasileiro e inglês |
 | Sensores e ventoinhas | Variam por modelo. Alterar a rotação exige hardware compatível e o componente auxiliar opcional. |
 
-O monitoramento é feito no próprio Mac. O catálogo opcional de serviços consulta o repositório de origem quando você solicita uma atualização.
+O monitoramento é feito no próprio Mac e o app não faz requisições de rede. A ação opcional do macOS Debloat executa o comando oficial no Terminal, que baixa o utilitário do GitHub.
 
 ## Instalar no Mac
 
@@ -80,6 +87,6 @@ Ao relatar um problema, inclua a versão do app, a versão do macOS, o modelo do
 
 ## Créditos e licença
 
-O Silicon System Monitor é mantido por Anglerson e dá continuidade ao [OptiStats](https://github.com/Anglersondev/OptiStats). O [Stats, de exelban](https://github.com/exelban/stats), foi a referência principal de monitoramento para macOS. O [Dusty](https://github.com/yagcioglutoprak/dusty) inspirou a revisão de memória. O [mac-os-debloat](https://github.com/OleksandrKrupko/mac-os-debloat) fornece o catálogo opcional de serviços.
+O Silicon System Monitor é mantido por Anglerson e dá continuidade ao [OptiStats](https://github.com/Anglersondev/OptiStats). O [Stats, de exelban](https://github.com/exelban/stats), foi a referência principal de monitoramento para macOS. O [Dusty](https://github.com/yagcioglutoprak/dusty) inspirou a revisão de memória. O [mac-os-debloat](https://github.com/OleksandrKrupko/mac-os-debloat), de Oleksandr Krupko, é o utilitário oficial que o app abre no Terminal.
 
 [Licença MIT](LICENSE) · [Avisos de terceiros](THIRD_PARTY_NOTICES.md)

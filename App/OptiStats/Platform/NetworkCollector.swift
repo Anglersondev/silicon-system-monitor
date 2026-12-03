@@ -9,7 +9,8 @@ final class NetworkCollector: BaseCollector {
     private struct Counters { var rx: UInt64; var tx: UInt64; var flags: Int32; var name: String }
     private var rxRates: [String: CounterRate] = [:]
     private var txRates: [String: CounterRate] = [:]
-    private var baseline: [String: (rx: UInt64, tx: UInt64)] = [:]
+    /// Totais da sessão por interface; uma queda do contador (interface recriada) é tratada como reinício.
+    private var totals: [String: (rx: SessionCounterTotal, tx: SessionCounterTotal)] = [:]
     private var kinds: [String: NetworkKind] = [:]
     private var seenNames: Set<String> = []
 
@@ -27,18 +28,18 @@ final class NetworkCollector: BaseCollector {
             let ifKind = kindOf(c.name)
             guard ifKind != .other || c.name.hasPrefix("en") else { continue }   // ignora awdl/llw/anpi/loopback…
             let up = (c.flags & Int32(IFF_UP)) != 0 && (c.flags & Int32(IFF_RUNNING)) != 0
-            if baseline[c.name] == nil { baseline[c.name] = (c.rx, c.tx) }
-            let base = baseline[c.name]!
+            var total = totals[c.name] ?? (rx: SessionCounterTotal(), tx: SessionCounterTotal())
+            let totalRx = total.rx.update(c.rx), totalTx = total.tx.update(c.tx)
+            totals[c.name] = total
             let rxr = rxRates[c.name] ?? CounterRate(); rxRates[c.name] = rxr
             let txr = txRates[c.name] ?? CounterRate(); txRates[c.name] = txr
             let rx = rxr.update(c.rx, at: now), tx = txr.update(c.tx, at: now)
             if up && (ifKind == .wifi || ifKind == .ethernet || ifKind == .cellular || ifKind == .other),
                let rx, let tx { sumRx += rx; sumTx += tx; anyRate = true }
             // Interfaces sem tráfego desde o início e inativas não poluem a lista.
-            if !up && c.rx == base.rx && c.tx == base.tx && c.rx == 0 && c.tx == 0 { continue }
+            if !up && totalRx == 0 && totalTx == 0 && c.rx == 0 && c.tx == 0 { continue }
             rows.append(NetworkInterfaceRate(id: c.name, kind: ifKind, isUp: up, rxBytesPerSecond: rx, txBytesPerSecond: tx,
-                                             totalRxBytes: c.rx >= base.rx ? c.rx - base.rx : 0,
-                                             totalTxBytes: c.tx >= base.tx ? c.tx - base.tx : 0))
+                                             totalRxBytes: totalRx, totalTxBytes: totalTx))
         }
         store.publish(network: NetworkSnapshot(timestamp: now, interfaces: rows,
                                                rxBytesPerSecond: anyRate ? sumRx : nil,

@@ -17,7 +17,7 @@ final class PreferencesWindowController: NSObject, NSWindowDelegate {
     enum Tab: Int {
         case home = 0
         case menuBar, sampling, sensors, fans
-        case diskCleanup, memoryAdvanced, optimizer, debloat
+        case diskCleanup, memoryAdvanced, optimizer
         case general, diagnostics, privacy, about
     }
 
@@ -26,7 +26,7 @@ final class PreferencesWindowController: NSObject, NSWindowDelegate {
         [
             .init(title: L("prefs.group.overview"), tabs: [Tab.home.rawValue]),
             .init(title: L("prefs.group.monitor"), tabs: [Tab.menuBar, .sampling, .sensors, .fans].map(\.rawValue)),
-            .init(title: L("prefs.group.maintenance"), tabs: [Tab.diskCleanup, .memoryAdvanced, .optimizer, .debloat].map(\.rawValue)),
+            .init(title: L("prefs.group.maintenance"), tabs: [Tab.diskCleanup, .memoryAdvanced, .optimizer].map(\.rawValue)),
             .init(title: L("prefs.group.system"), tabs: [Tab.general, .diagnostics, .privacy, .about].map(\.rawValue))
         ]
     }
@@ -60,7 +60,7 @@ final class PreferencesWindowController: NSObject, NSWindowDelegate {
         diskPane = disk
         return [home,
                 MenuBarPrefsPane(env: env), SamplingPrefsPane(env: env), SensorsPrefsPane(env: env), FansPrefsPane(env: env),
-                disk, ram, OptimizerPrefsPane(env: env), DebloatPane(env: env),
+                disk, ram, OptimizerPrefsPane(env: env),
                 GeneralPrefsPane(env: env), DiagnosticsPrefsPane(env: env), PrivacyPrefsPane(env: env), AboutPrefsPane(env: env)]
     }
 
@@ -73,7 +73,8 @@ final class PreferencesWindowController: NSObject, NSWindowDelegate {
         case .diskDuplicates: openDisk(.duplicates)
         case .memoryOptimizer: onOpenMemoryOptimizer?()
         case .loginItems: select(.memoryAdvanced)
-        case .debloat: select(.debloat)
+        // O Debloat é o utilitário oficial, aberto no Terminal; o app não tem mais gerenciador interno.
+        case .officialDebloat: DebloatTerminalAction.run(from: window)
         case .processes: env.openProcessBrowser?()
         }
     }
@@ -229,7 +230,8 @@ final class PrefsSidebarViewController: NSViewController, NSTableViewDataSource,
         icon.translatesAutoresizingMaskIntoConstraints = false
         icon.widthAnchor.constraint(equalToConstant: 32).isActive = true
         icon.heightAnchor.constraint(equalToConstant: 32).isActive = true
-        let name = NSTextField.label("OptiStats", font: Theme.title(15))
+        let name = NSTextField.label((Bundle.main.infoDictionary?["CFBundleName"] as? String) ?? "Silicon System Monitor", font: Theme.title(15), lines: 2)
+        name.preferredMaxLayoutWidth = 140
         let version = (Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String) ?? "1.0"
         let versionLabel = NSTextField.label(L("prefs.sidebar.version", version), font: Theme.body(11), color: Theme.secondaryText)
         let masthead = NSStackView.horizontal([icon, NSStackView.vertical([name, versionLabel], spacing: 2)], spacing: 10)

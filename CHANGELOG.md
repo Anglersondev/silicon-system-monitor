@@ -1,5 +1,16 @@
 # Changelog
 
+## Silicon System Monitor 1.0 (build 3 — 2026-12-03)
+
+- **Start with macOS** (Preferences → General) now handles every `SMAppService` state. An item waiting for approval is shown as pending, with a button to System Settings → General → Login Items, instead of looking disabled. Turning the option off also removes a registration that is waiting for approval. Every change is confirmed by reading the real state, and the stored preference follows macOS (for example after removing the item in System Settings, moving or updating the app). It stays off on new installations and opens no windows at login.
+- **Restore Default Settings** no longer ignores a failure to remove the login item (`try?`). If macOS does not confirm the removal, the preference keeps reflecting it and the app explains how to remove it manually.
+- **Debloat**: the built-in service manager was removed (catalog, presets, checkboxes, Apply, launchctl management, restore screen, catalog updater, admin prompt and its Preferences tab). Home now has **macOS Debloat**, which opens Terminal and runs exactly the official command `curl -fsSL https://raw.githubusercontent.com/OleksandrKrupko/mac-os-debloat/main/debloat | python3` in a real interactive session. The app shows the command first, explains that it downloads the current `main` branch, and warns on macOS versions the project does not document (it documents 26 and 27). The existing `debloat-snapshot.json` restore record is kept on disk.
+- Disk: volume capacity is reused for up to 30 s while the list of mounted volumes is unchanged, instead of asking APFS for purgeable space on every sample (every 1 s in Real-time with a panel open).
+- Network: per-interface session totals keep counting after the interface counter restarts (reconnected adapter), instead of showing 0.
+- All Processes window: process name and path are cached per process (pid + start time) instead of being read again for every process every 3 s.
+- Preferences sidebar shows the product name instead of the old “OptiStats” label.
+- 37 new tests (login item states and reset, Terminal launcher, temporary file safety, official command integrity, removal of the internal Debloat, counters and cache); 18 tests of the removed Debloat code were deleted with it.
+
 ## Silicon System Monitor 1.0 (build 2 — 2026-11-30)
 
 - Incorporates the supplied OptiStats audit v3 update while retaining Silicon System Monitor branding and the MIT license.

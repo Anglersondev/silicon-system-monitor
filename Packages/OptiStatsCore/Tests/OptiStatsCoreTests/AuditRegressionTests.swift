@@ -203,57 +203,6 @@ final class AuditManualQuitProtectionTests: XCTestCase {
     }
 }
 
-final class AuditDebloatSnapshotTests: XCTestCase {
-    let date = Date(timeIntervalSince1970: 1_800_000_000)
-
-    func testUnreadableStateAfterApplyKeepsRestoreInformation() {
-        // Antes: tabela ilegível depois de aplicar = tudo "falhou" e saía do snapshot, deixando serviços desativados
-        // sem como restaurar pelo app.
-        let snap = DebloatSnapshot.beforeApplying(targets: ["a", "b"], currentlyDisabled: [], previous: nil, date: date)
-        let pruned = snap.prunedAfterApply(targets: ["a", "b"], previous: nil, verifiedDisabled: { _ in nil })
-        XCTAssertEqual(pruned.toRestore, ["a", "b"])
-    }
-
-    func testConfirmedNotAppliedTargetsLeaveTheSnapshot() {
-        let snap = DebloatSnapshot.beforeApplying(targets: ["a", "b"], currentlyDisabled: [], previous: nil, date: date)
-        let pruned = snap.prunedAfterApply(targets: ["a", "b"], previous: nil, verifiedDisabled: { $0 == "a" })
-        XCTAssertEqual(pruned.toRestore, ["a"])
-    }
-
-    func testRestoreNeverReenablesServicesThatWereAlreadyDisabled() {
-        let snap = DebloatSnapshot.beforeApplying(targets: ["a"], currentlyDisabled: ["x", "y"], previous: nil, date: date)
-        XCTAssertEqual(snap.previouslyDisabled, ["x", "y"])
-        XCTAssertEqual(snap.toRestore, ["a"])
-        // Segunda operação: "x" continua desativado por terceiros e não entra em `toRestore`.
-        let second = DebloatSnapshot.beforeApplying(targets: ["b"], currentlyDisabled: ["a", "x", "y"], previous: snap, date: date)
-        XCTAssertEqual(second.toRestore, ["a", "b"])
-        XCTAssertFalse(second.toRestore.contains("x"))
-    }
-
-    func testServiceReenabledExternallyAndDisabledAgainByTheAppIsRestorable() {
-        // "x" estava desativado antes da 1ª operação; alguém o reativou; a 2ª operação do app o desativa.
-        let first = DebloatSnapshot.beforeApplying(targets: ["a"], currentlyDisabled: ["x"], previous: nil, date: date)
-        let second = DebloatSnapshot.beforeApplying(targets: ["x"], currentlyDisabled: ["a"], previous: first, date: date)
-        XCTAssertEqual(second.toRestore, ["a", "x"])
-    }
-
-    func testRestoreOnlyClearsWhatWasConfirmedEnabled() {
-        let snap = DebloatSnapshot(date: date, previouslyDisabled: ["x"], changed: ["a", "b", "c"])
-        let after = snap.prunedAfterRestore(verifiedDisabled: { label in
-            switch label { case "a": return false; case "b": return true; default: return nil }
-        })
-        XCTAssertEqual(after.toRestore, ["b", "c"], "b falhou e c não pôde ser verificado: continuam restauráveis")
-    }
-
-    func testSnapshotRoundTripsThroughJSON() throws {
-        let snap = DebloatSnapshot.beforeApplying(targets: ["com.apple.a"], currentlyDisabled: ["com.apple.b"], previous: nil, date: date)
-        let e = JSONEncoder(); e.dateEncodingStrategy = .iso8601
-        let d = JSONDecoder(); d.dateDecodingStrategy = .iso8601
-        XCTAssertEqual(try d.decode(DebloatSnapshot.self, from: e.encode(snap)), snap)
-        XCTAssertThrowsError(try d.decode(DebloatSnapshot.self, from: Data("{\"date\":".utf8)))
-    }
-}
-
 // MARK: - P2: energia (Wh) nunca integrada com leituras a cada ≥ 30 s
 
 final class AuditEnergyGapTests: XCTestCase {

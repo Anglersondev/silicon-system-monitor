@@ -12,4 +12,3 @@
 "platform.reason.noElectrical" = "Nenhum sensor elétrico disponível neste Mac";
 "platform.reason.noPower" = "Leituras de potência indisponíveis neste Mac";
 "platform.fan.readonly" = "O controle de ventoinhas não está disponível nesta versão (somente leitura)";
-"platform.error.launchAtLogin" = "Não foi possível alterar o início no login: %@";

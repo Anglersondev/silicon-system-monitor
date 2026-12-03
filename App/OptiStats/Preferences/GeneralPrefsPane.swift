@@ -42,17 +42,33 @@ final class GeneralPrefsPane: PrefsPaneViewController {
 
         addSection(L("prefs.general.systemSection"))
 
-        let login = checkbox(L("prefs.general.launchAtLogin"), isOn: env.platform.isLaunchAtLoginEnabled()) { [weak self] on in
+        // O estado do macOS é lido a cada montagem; a preferência só o espelha.
+        env.syncLaunchAtLoginPreference()
+        let status = env.loginItem.status
+        let login = checkbox(L("prefs.general.launchAtLogin"), isOn: status.isRegistered) { [weak self] on in
             guard let self else { return }
-            do {
-                try self.env.platform.setLaunchAtLogin(on)
-                self.change { $0.launchAtLogin = on }
-            } catch {
-                self.showError(L("prefs.general.launchFailed", error.localizedDescription))
-                self.rebuildSoon()   // volta o checkbox ao estado real
+            let outcome = self.env.loginItem.setEnabled(on)
+            self.change { $0.launchAtLogin = outcome.registered }
+            switch outcome {
+            case .enabled, .disabled: break
+            case .needsApproval: self.showApprovalNeeded()
+            case .notFound: self.showError(L("prefs.general.launchNotFound"))
+            case .failed(let message, _):
+                self.showError(L("prefs.general.launchFailed", message.isEmpty ? L("prefs.general.launchUnconfirmed") : message))
             }
+            self.rebuildSoon()   // checkbox e aviso voltam ao estado real
         }
+        login.setAccessibilityHelp(L("prefs.general.launchNote"))
         stack.addArrangedSubview(login)
+        switch status {
+        case .requiresApproval:
+            addNote(L("prefs.general.launchApproval"), color: Theme.primaryText)
+            stack.addArrangedSubview(button(L("prefs.general.openLoginItems")) { [weak self] in self?.env.loginItem.openSystemSettings() })
+        case .notFound:
+            addNote(L("prefs.general.launchNotFound"), color: Theme.primaryText)
+        case .enabled, .notRegistered:
+            break
+        }
         addNote(L("prefs.general.launchNote"))
 
         addSection(L("prefs.general.modeSection"))
@@ -73,10 +89,33 @@ final class GeneralPrefsPane: PrefsPaneViewController {
             alert.addButton(withTitle: L("prefs.general.resetAction"))
             alert.addButton(withTitle: L("prefs.cancel"))
             guard alert.runModal() == .alertFirstButtonReturn else { return }
-            try? self.env.platform.setLaunchAtLogin(false)
-            self.env.preferences.resetToDefaults()
+            // O padrão é não iniciar com o macOS. Uma falha ao remover o registro não pode ser ignorada:
+            // a preferência volta a refletir o estado real e a pessoa é avisada.
+            let outcome = self.env.loginItem.resetPreferences(self.env.preferences)
             self.env.applyPreferences()
+            if case .failed(let message, _) = outcome {
+                let detail = message.isEmpty ? L("prefs.general.launchUnconfirmed") : message
+                // Modal (não folha): a janela é reconstruída logo depois e levaria a folha junto.
+                let warning = NSAlert()
+                warning.alertStyle = .warning
+                warning.messageText = L("prefs.general.resetLaunchFailed", detail)
+                warning.addButton(withTitle: L("prefs.ok"))
+                warning.runModal()
+            }
             self.onLanguageChanged?()   // reconstrói a janela com o idioma padrão
         })
+    }
+
+    private func showApprovalNeeded() {
+        let alert = NSAlert()
+        alert.alertStyle = .informational
+        alert.messageText = L("prefs.general.launchApprovalTitle")
+        alert.informativeText = L("prefs.general.launchApproval")
+        alert.addButton(withTitle: L("prefs.general.openLoginItems"))
+        alert.addButton(withTitle: L("prefs.cancel"))
+        let open: (NSApplication.ModalResponse) -> Void = { [weak self] r in
+            if r == .alertFirstButtonReturn { self?.env.loginItem.openSystemSettings() }
+        }
+        if let w = view.window { alert.beginSheetModal(for: w, completionHandler: open) } else { open(alert.runModal()) }
     }
 }

@@ -27,7 +27,14 @@ Sampling is configurable. Choose **Economy**, **Balanced**, **Real-time** or a c
 - **Fan control.** RPM readings are read-only by default. On supported hardware, the optional privileged helper enables Manual, 100% and Smart Boost modes. Select Automatic to return fan control to macOS. Smart Boost falls back to Automatic when fan data becomes stale or thermal pressure becomes critical.
 - **Memory review.** Inspect memory-heavy apps, review large apps that have stayed in the background and choose which ones to ask to quit normally. The review protects essential processes and configured apps.
 - **Storage review.** Inspect disk usage and review cache and cleanup candidates before deciding what to move to Trash.
-- **Debloat.** Review optional macOS service changes before applying them. The app keeps a restoration record for supported changes. Disabling a service can affect macOS features, so review its description before applying a change.
+- **Start with macOS.** Turn on **Preferences → General → Start with macOS** to start monitoring in the menu bar after you log in, without opening windows. It is off on new installations and uses the macOS login items (`SMAppService`). If macOS asks for approval, the app says so and opens **System Settings → General → Login Items**.
+- **macOS Debloat.** **Home → macOS Debloat** opens Terminal and runs the official command published by the author of [mac-os-debloat](https://github.com/OleksandrKrupko/mac-os-debloat):
+
+  ```sh
+  curl -fsSL https://raw.githubusercontent.com/OleksandrKrupko/mac-os-debloat/main/debloat | python3
+  ```
+
+  The command downloads and runs the current `main` branch from GitHub. Silicon System Monitor only opens Terminal. It does not include the script, ask for your password, use `sudo` or apply presets. The official utility shows its own options and password prompts. The project documents support for macOS 26 and 27 and shows a warning on other versions, so it is not validated on every macOS version that Silicon System Monitor supports. Services disabled with the built-in Debloat of earlier versions stay as they are. Their restore record remains in `~/Library/Application Support/OptiStats/debloat-snapshot.json`, and the official utility can turn them back on.
 
 ## Compatibility
 
@@ -38,7 +45,7 @@ Sampling is configurable. Choose **Economy**, **Balanced**, **Real-time** or a c
 | Languages | English and Brazilian Portuguese |
 | Sensors and fan control | Vary by Mac model. Fan writes require compatible hardware and the optional helper. |
 
-Monitoring runs locally. The optional service catalog connects to its upstream repository when you request an update.
+Monitoring runs locally, and the app makes no network requests. The optional macOS Debloat action runs the official command in Terminal, which downloads the utility from GitHub.
 
 ## Install on Mac
 
@@ -80,6 +87,6 @@ For a bug report, include the app version, macOS version, Mac or chip model, ena
 
 ## Credits and license
 
-Silicon System Monitor is maintained by Anglerson and continues [OptiStats](https://github.com/Anglersondev/OptiStats). [Stats by exelban](https://github.com/exelban/stats) was the main reference for macOS monitoring. [Dusty](https://github.com/yagcioglutoprak/dusty) inspired the memory review workflow. [mac-os-debloat](https://github.com/OleksandrKrupko/mac-os-debloat) supplies the optional service catalog.
+Silicon System Monitor is maintained by Anglerson and continues [OptiStats](https://github.com/Anglersondev/OptiStats). [Stats by exelban](https://github.com/exelban/stats) was the main reference for macOS monitoring. [Dusty](https://github.com/yagcioglutoprak/dusty) inspired the memory review workflow. [mac-os-debloat](https://github.com/OleksandrKrupko/mac-os-debloat) by Oleksandr Krupko is the official utility that the app opens in Terminal.
 
 [MIT license](LICENSE) · [Third-party notices](THIRD_PARTY_NOTICES.md)

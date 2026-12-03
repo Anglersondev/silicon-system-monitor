@@ -9,7 +9,7 @@ import OptiStatsCore
 /// - As views são criadas em `build()`; `render()` só troca valores.
 /// - Redesenha quando o `MetricsStore` avisa que chegou dado novo, agrupando os avisos em 0,25 s.
 final class HomePane: PrefsPaneViewController {
-    enum Destination { case diskOverview, diskLargest, diskDuplicates, diskCaches, memoryOptimizer, loginItems, debloat, processes }
+    enum Destination { case diskOverview, diskLargest, diskDuplicates, diskCaches, memoryOptimizer, loginItems, officialDebloat, processes }
 
     /// Ligado pela janela de Preferências: troca de aba ou abre o painel certo.
     var onNavigate: ((Destination) -> Void)?
@@ -129,7 +129,7 @@ final class HomePane: PrefsPaneViewController {
             ("doc.on.doc", "home.action.duplicates", .diskDuplicates),
             ("memorychip", "home.action.memory", .memoryOptimizer),
             ("power", "home.action.login", .loginItems),
-            ("shippingbox", "home.action.debloat", .debloat),
+            ("terminal", "home.action.debloat", .officialDebloat),
             ("list.bullet.rectangle", "home.action.processes", .processes)
         ]
         return specs.map { spec in

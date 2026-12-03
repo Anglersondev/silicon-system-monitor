@@ -6,12 +6,16 @@ import OptiStatsCore
 final class DiskCollector: BaseCollector {
     private let readRate = CounterRate()
     private let writeRate = CounterRate()
+    /// Capacidade dos volumes: reaproveitada por até 30 s enquanto a lista de volumes montados não muda.
+    private var capacity = KeyedThrottle<[String], [VolumeInfo]>(maxAge: DiskCollector.capacityMaxAge)
+    static let capacityMaxAge: TimeInterval = 30
 
     init(store: MetricsStore, clock: MonotonicClock) { super.init(id: .disk, store: store, clock: clock) }
 
     override func collect() {
         let now = clock.now
-        let volumes = Self.volumes()
+        let mounted = Self.mountedPaths()
+        let volumes = capacity.value(key: mounted, now: now) { Self.volumes() }
         let (rd, wr) = Self.ioCounters()
         let readBps = rd.flatMap { readRate.update($0, at: now) }
         let writeBps = wr.flatMap { writeRate.update($0, at: now) }
@@ -21,7 +25,13 @@ final class DiskCollector: BaseCollector {
         markAvailable()
     }
 
-    override func suspend() { readRate.reset(); writeRate.reset() }
+    override func suspend() { readRate.reset(); writeRate.reset(); capacity.invalidate() }
+
+    /// Lista barata dos volumes de interesse (sem consultar capacidade): chave do cache.
+    static func mountedPaths() -> [String] {
+        let urls = FileManager.default.mountedVolumeURLs(includingResourceValuesForKeys: [], options: [.skipHiddenVolumes]) ?? []
+        return urls.map(\.path).filter { $0 == "/" || $0.hasPrefix("/Volumes/") }.sorted()
+    }
 
     static func volumes() -> [VolumeInfo] {
         let keys: [URLResourceKey] = [.volumeNameKey, .volumeTotalCapacityKey, .volumeAvailableCapacityKey,
