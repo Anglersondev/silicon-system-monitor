@@ -27,3 +27,5 @@ O workflow manual CI recebe o SHA exato de `main`. A publicação só ocorre dep
 O workflow atualiza a tag **v1.0**, substitui o instalador e seu checksum, atualiza as notas desta mesma release e solicita a publicação do site. Os resultados ficam disponíveis em [GitHub Actions](https://github.com/Anglersondev/silicon-system-monitor/actions/workflows/ci.yml).
 
 O relatório da auditoria original permanece em [AUDITORIA-2026-12.md](AUDITORIA-2026-12.md); ele descreve os testes Linux anteriores à integração e as limitações daquele ambiente.
+
+Se o executor `macos-26` ficar na fila, a publicação manual aceita `macos26_runner=macos-latest`. O workflow confirma macOS 26 antes de executar as mesmas verificações; uma mudança futura da imagem interrompe o job. Os jobs normais continuam usando `macos-26`.

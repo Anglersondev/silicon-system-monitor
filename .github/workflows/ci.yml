@@ -12,6 +12,13 @@ on:
         description: Exact main commit to publish (required when publishing)
         type: string
         required: false
+      macos26_runner:
+        description: macOS 26 runner label (alternate label for queued hosted runners)
+        type: choice
+        options:
+          - macos-26
+          - macos-latest
+        default: macos-26
 
 permissions:
   contents: read
@@ -29,7 +36,7 @@ jobs:
       fail-fast: false
       matrix:
         runner: [macos-26, xcode-27]
-    runs-on: ${{ matrix.runner }}
+    runs-on: ${{ matrix.runner == 'macos-26' && inputs.macos26_runner || matrix.runner }}
     steps:
       - uses: actions/checkout@v5
       - name: Report macOS and SDK
@@ -37,6 +44,9 @@ jobs:
           sw_vers
           xcodebuild -version
           xcrun --sdk macosx --show-sdk-version
+          if [[ '${{ matrix.runner }}' == 'macos-26' ]]; then
+            [[ "$(sw_vers -productVersion | cut -d. -f1)" == '26' ]]
+          fi
       - name: Check localization, website and project
         run: |
           python3 scripts/check_localization.py
