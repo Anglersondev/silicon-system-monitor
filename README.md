@@ -1,14 +1,20 @@
 # Silicon System Monitor
 
-![Silicon System Monitor product artwork](docs/images/silicon-system-monitor-cover.jpg)
-
-**Monitor CPU, GPU, RAM, temperatures and fan speed from the macOS menu bar.** Silicon System Monitor is an open-source Swift and AppKit utility for Apple silicon Macs. Keep the indicators you use in the menu bar, open detailed charts when a reading needs context, and control the fans on supported models with an optional helper.
+**Monitor CPU, GPU, RAM, temperatures and fan speed from the macOS menu bar.** Silicon System Monitor is an open-source Swift, SwiftUI and AppKit utility for Apple silicon Macs. Keep the indicators you use in the menu bar, open detailed charts when a reading needs context, and control the fans on supported models with an optional helper.
 
 [Download for macOS](https://github.com/Anglersondev/silicon-system-monitor/releases) · [Português do Brasil](README.pt-BR.md) · [Report an issue](https://github.com/Anglersondev/silicon-system-monitor/issues/new)
 
 ## Home overview
 
-Open **Preferences → Home** for CPU, memory, free disk space and battery or power cards, CPU/GPU history, attention notices and four quick actions. The grouped sidebar organizes monitoring, maintenance and system settings. Home uses the existing collectors and history, and stops requesting readings when the window is hidden or minimized.
+Open **Preferences → Home** for CPU, memory, free disk space and battery or power cards, CPU/GPU history, attention notices and quick actions. The grouped sidebar organizes monitoring, maintenance and system settings. Home uses the existing collectors and history, and stops requesting readings when the window is hidden or minimized.
+
+## Screenshots
+
+Home dashboard and menu bar settings. Values shown are demo data.
+
+![Home dashboard with CPU, memory, disk and battery cards](docs/images/home-dashboard.png)
+
+![Menu bar settings with compact indicators and switches](docs/images/menu-bar-settings.png)
 
 ## What you can monitor
 
@@ -28,14 +34,6 @@ Sampling is configurable. Choose **Economy**, **Balanced**, **Real-time** or a c
 - **Memory review.** Inspect memory-heavy apps, review large apps that have stayed in the background and choose which ones to ask to quit normally. The review protects essential processes and configured apps.
 - **Disk monitoring.** View free space and disk activity.
 - **Start with macOS.** Turn on **Preferences → General → Start with macOS** to start monitoring in the menu bar after you log in, without opening windows. It is off on new installations and uses the macOS login items (`SMAppService`). If macOS asks for approval, the app says so and opens **System Settings → General → Login Items**.
-- **macOS Debloat.** **Home → macOS Debloat** opens Terminal and runs the official command published by the author of [mac-os-debloat](https://github.com/OleksandrKrupko/mac-os-debloat):
-
-  ```sh
-  curl -fsSL https://raw.githubusercontent.com/OleksandrKrupko/mac-os-debloat/main/debloat | python3
-  ```
-
-  The command downloads and runs the current `main` branch from GitHub. Silicon System Monitor only opens Terminal. It does not include the script, ask for your password, use `sudo` or apply presets. The official utility shows its own options and password prompts. The project documents support for macOS 26 and 27 and shows a warning on other versions, so it is not validated on every macOS version that Silicon System Monitor supports. Services disabled with the built-in Debloat of earlier versions stay as they are. Their restore record remains in `~/Library/Application Support/OptiStats/debloat-snapshot.json`, and the official utility can turn them back on.
-
 ## Compatibility
 
 | Requirement | Support |
@@ -45,7 +43,7 @@ Sampling is configurable. Choose **Economy**, **Balanced**, **Real-time** or a c
 | Languages | English and Brazilian Portuguese |
 | Sensors and fan control | Vary by Mac model. Fan writes require compatible hardware and the optional helper. |
 
-Monitoring runs locally, and the app makes no network requests. The optional macOS Debloat action runs the official command in Terminal, which downloads the utility from GitHub.
+Monitoring runs locally, and the app makes no network requests.
 
 ## Install on Mac
 
@@ -74,7 +72,7 @@ python3 scripts/check_site.py
 
 | Source | Responsibility |
 | --- | --- |
-| [App](App/OptiStats) | AppKit interface, menu bar indicators, system collectors and preferences. |
+| [App](App/OptiStats) | SwiftUI and AppKit interface, menu bar indicators, system collectors and preferences. |
 | [Core](Packages/OptiStatsCore) | Sampling, metric calculations and policies for memory, maintenance and fan control. |
 | [Helper](Helper/OptiStatsHelper) | Optional privileged component for supported fan writes. |
 | [Tests](Tests/HardwareRegression) | Hardware-independent fan regression tests and a read-only telemetry smoke test. |
@@ -87,6 +85,6 @@ For a bug report, include the app version, macOS version, Mac or chip model, ena
 
 ## Credits and license
 
-Silicon System Monitor is maintained by Anglerson and continues [OptiStats](https://github.com/Anglersondev/OptiStats). [Stats by exelban](https://github.com/exelban/stats) was the main reference for macOS monitoring. [Dusty](https://github.com/yagcioglutoprak/dusty) inspired the memory review workflow. [mac-os-debloat](https://github.com/OleksandrKrupko/mac-os-debloat) by Oleksandr Krupko is the official utility that the app opens in Terminal.
+Silicon System Monitor is maintained by Anglerson and continues [OptiStats](https://github.com/Anglersondev/OptiStats). [Stats by exelban](https://github.com/exelban/stats) was the main reference for macOS monitoring. [Dusty](https://github.com/yagcioglutoprak/dusty) inspired the memory review workflow.
 
 [MIT license](LICENSE) · [Third-party notices](THIRD_PARTY_NOTICES.md)

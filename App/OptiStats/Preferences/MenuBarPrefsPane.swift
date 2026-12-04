@@ -19,15 +19,18 @@ final class MenuBarPrefsPane: PrefsPaneViewController {
             var name = PrefsText.kindName(kind)
             if p.monitoringMode == .essential && !kind.isEssential { name += " " + L("prefs.menubar.needsFull") }
 
-            let enabled = checkbox(name, isOn: w.enabled) { [weak self] on in
+            let enabled = NSSwitch()
+            enabled.state = w.enabled ? .on : .off
+            enabled.setAccessibilityLabel(name)
+            enabled.translatesAutoresizingMaskIntoConstraints = false
+            wire(enabled) { [weak self] control in
+                let on = (control as? NSSwitch)?.state == .on
                 self?.change { prefs in
                     if let i = prefs.menuBar.widgets.firstIndex(where: { $0.kind == kind }) { prefs.menuBar.widgets[i].enabled = on }
-                    // Ligar um indicador não essencial promove para o modo Completo: só o que está visível é amostrado.
                     if on && !kind.isEssential && prefs.monitoringMode == .essential { prefs.monitoringMode = .full }
                 }
                 self?.rebuildSoon()
             }
-            enabled.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
 
             let labelStyles = LabelStyle.allCases
             let labelPopup = popup(labelStyles.map { L("prefs.label.\($0.rawValue)") },
@@ -75,21 +78,32 @@ final class MenuBarPrefsPane: PrefsPaneViewController {
             down.isEnabled = index < widgets.count - 1
 
             let card = PanelSectionView()
+            card.spacing = 8
             let spacer = NSView()
+            spacer.translatesAutoresizingMaskIntoConstraints = false
             spacer.setContentHuggingPriority(.defaultLow, for: .horizontal)
-            card.addFullWidth(NSStackView.horizontal([enabled, spacer, up, down], spacing: 8))
-            func field(_ title: String, _ control: NSView, width: CGFloat) -> NSStackView {
-                control.widthAnchor.constraint(equalToConstant: width).isActive = true
-                return NSStackView.vertical([NSTextField.label(title, font: Theme.caption(10), color: Theme.secondaryText), control], spacing: 4)
+            let icon = NSImageView(image: NSImage(systemSymbolName: Self.symbol(for: kind), accessibilityDescription: nil) ?? NSImage())
+            icon.contentTintColor = Theme.accent
+            icon.symbolConfiguration = NSImage.SymbolConfiguration(pointSize: 14, weight: .medium)
+            icon.translatesAutoresizingMaskIntoConstraints = false
+            icon.widthAnchor.constraint(equalToConstant: 20).isActive = true
+            icon.heightAnchor.constraint(equalToConstant: 20).isActive = true
+            let title = NSTextField.label(name, font: Theme.title(13))
+            title.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+            card.addFullWidth(NSStackView.horizontal([up, down, icon, title, spacer, enabled], spacing: 7))
+            if w.enabled {
+                func field(_ title: String, _ control: NSView) -> NSStackView {
+                    let gap = NSView()
+                    gap.translatesAutoresizingMaskIntoConstraints = false
+                    gap.setContentHuggingPriority(.defaultLow, for: .horizontal)
+                    control.setContentHuggingPriority(.required, for: .horizontal)
+                    return NSStackView.horizontal([NSTextField.label(title, font: Theme.body(12), color: Theme.secondaryText), gap, control], spacing: 8)
+                }
+                card.addFullWidth(field(L("prefs.menubar.labelHeading"), labelPopup))
+                if let content = contentViews.first { card.addFullWidth(field(L("prefs.menubar.contentHeading"), content)) }
+                card.addFullWidth(field(L("prefs.menubar.decimals"), decimalsPopup))
+                card.addFullWidth(field(L("prefs.menubar.stackWith"), stackPopup))
             }
-            var fields = [field(L("prefs.menubar.labelHeading"), labelPopup, width: 150)]
-            if let content = contentViews.first { fields.append(field(L("prefs.menubar.contentHeading"), content, width: 150)) }
-            fields.append(field(L("prefs.menubar.decimals"), decimalsPopup, width: 64))
-            let settings = NSStackView.horizontal(fields, spacing: 14)
-            settings.alignment = .top
-            card.addArrangedSubview(settings)
-            stackPopup.widthAnchor.constraint(equalToConstant: 190).isActive = true
-            card.addArrangedSubview(NSStackView.horizontal([NSTextField.label(L("prefs.menubar.stackWith"), font: Theme.body(11), color: Theme.secondaryText), stackPopup], spacing: 8))
             stack.addFullWidth(card)
         }
 
@@ -154,6 +168,21 @@ final class MenuBarPrefsPane: PrefsPaneViewController {
         stack.addArrangedSubview(checkbox(L("prefs.menubar.showBits"), isOn: p.network.showBits) { [weak self] on in
             self?.change { $0.network.showBits = on }
         })
+    }
+
+    private static func symbol(for kind: WidgetKind) -> String {
+        switch kind {
+        case .ram: return "memorychip"
+        case .cpu: return "cpu"
+        case .gpu: return "display"
+        case .temperature: return "thermometer.medium"
+        case .fan: return "fanblades"
+        case .power: return "bolt"
+        case .coreGroups: return "square.grid.3x3"
+        case .disk: return "internaldrive"
+        case .network: return "network"
+        case .battery: return "battery.75percent"
+        }
     }
 
     private static func sourceKey(_ s: TemperatureSource) -> String {

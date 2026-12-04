@@ -26,7 +26,9 @@ enum Theme {
     static func body(_ size: CGFloat = 12) -> NSFont { .systemFont(ofSize: size) }
     static func caption(_ size: CGFloat = 10.5) -> NSFont { .systemFont(ofSize: size, weight: .medium) }
     static func number(_ size: CGFloat = 12, weight: NSFont.Weight = .regular) -> NSFont {
-        .monospacedDigitSystemFont(ofSize: size, weight: weight)
+        let base = NSFont.monospacedDigitSystemFont(ofSize: size, weight: weight)
+        guard let rounded = base.fontDescriptor.withDesign(.rounded) else { return base }
+        return NSFont(descriptor: rounded, size: size) ?? base
     }
 
     /// Verde → laranja → vermelho conforme a utilização (0...1). Limiares conservadores e discretos.
@@ -70,9 +72,9 @@ final class PanelSectionView: NSStackView {
 
     override func draw(_ dirtyRect: NSRect) {
         let path = NSBezierPath(roundedRect: bounds.insetBy(dx: 0.5, dy: 0.5), xRadius: 12, yRadius: 12)
-        NSColor.controlBackgroundColor.withAlphaComponent(0.45).setFill()
+        NSColor.controlBackgroundColor.setFill()
         path.fill()
-        Theme.separator.withAlphaComponent(0.32).setStroke()
+        Theme.primaryText.withAlphaComponent(0.08).setStroke()
         path.lineWidth = 1
         path.stroke()
     }

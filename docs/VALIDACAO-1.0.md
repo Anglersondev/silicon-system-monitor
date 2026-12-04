@@ -1,7 +1,7 @@
-# Silicon System Monitor 1.0 — build 4
+# Silicon System Monitor 1.0 — validação
 
-A limpeza e análise de arquivos foram removidas; o monitoramento de espaço livre e atividade do disco permanece. A interface usa controles e desenhos nativos sem novos coletores ou animações. O macOS Debloat continua disponível como atalho opcional para o utilitário oficial no Terminal.
+A interface foi revista com SwiftUI e AppKit, mantendo a coleta sob demanda e os controles de métricas. As ferramentas de limpeza de arquivos e o atalho Debloat foram removidos. A leitura de espaço e atividade de disco permanece.
 
-A publicação é condicionada à aprovação do GitHub Actions: testes do Core no Linux e em macOS 26 e 27, builds Xcode, verificações simuladas de hardware, localização, site e integridade do DMG. O uso de recursos não foi medido em benchmark comparativo.
+O GitHub Actions executa testes do núcleo em Linux e macOS, valida localização, site e projeto, compila com Xcode, testa o helper com hardware simulado e verifica o DMG. O consumo de RAM e CPU não foi medido em benchmark comparativo. As capturas usam dados fictícios para proteger informações do computador.
 
-Consulte [GitHub Actions](https://github.com/Anglersondev/silicon-system-monitor/actions) para os resultados. O [relatório da auditoria de dezembro](AUDITORIA-2026-12.md) documenta a base anterior e suas limitações.
+[Resultados do GitHub Actions](https://github.com/Anglersondev/silicon-system-monitor/actions)

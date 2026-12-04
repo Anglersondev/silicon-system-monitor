@@ -20,17 +20,9 @@ Valores de CPU/GPU fora de 10–125 °C são descartados. Média/máxima da CPU 
 
 A revisão de RAM usa footprint por app, no mínimo 300 MB e uma hora observada em segundo plano, com apps protegidos excluídos. Um pedido de encerramento só ocorre após seleção e confirmação e revalida PID/horário de início. Não há encerramento forçado nem otimização automática. A leitura de espaço e atividade de disco continua sob demanda; as ferramentas de análise de arquivos e limpeza foram removidas.
 
-## macOS Debloat (utilitário oficial no Terminal)
+## Recursos removidos
 
-O app não gerencia mais serviços do launchd: catálogo, presets, aplicação, restauração e atualizador foram removidos. A ação "macOS Debloat" da tela Início abre o Terminal.app com o comando publicado pelo autor (`OfficialDebloat.command`, conferido por teste):
-
-`curl -fsSL https://raw.githubusercontent.com/OleksandrKrupko/mac-os-debloat/main/debloat | python3`
-
-- **Como abre**: um arquivo `.command` de conteúdo fixo (`OfficialDebloat.commandFile`) é gravado em `$TMPDIR/SiliconSystemMonitor-Terminal/` (pasta 0700, dona = usuário, nunca link; arquivo 0700 criado com `O_EXCL|O_NOFOLLOW`) e aberto com `NSWorkspace` no Terminal (`com.apple.Terminal`). O Terminal executa numa janela nova com o TTY real; o script oficial usa `reopen_tty_stdin()` para o curses ler o teclado. Não há `Process`, pipe, emulação de terminal nem janela própria.
-- **Por que não AppleScript**: `tell application "Terminal" to do script` exige a autorização de Automação (Apple Events) e o entitlement correspondente com Hardened Runtime; o `.command` não exige nada disso.
-- **Limpeza**: a primeira linha do script apaga o próprio arquivo; se a abertura falha, o app apaga na hora; sobras com mais de 10 min são removidas na próxima abertura.
-- **Transparência**: antes de abrir, um alerta mostra o comando, explica que ele baixa a `main` atual do GitHub e que o app não pede senha, não usa sudo nem aplica presets. Em versões do macOS fora de 26/27 (as documentadas pelo projeto) há um aviso extra. Ao terminar, a janela espera Return para o resultado continuar visível.
-- **Migração**: o antigo `~/Library/Application Support/OptiStats/debloat-snapshot.json` não é apagado; os serviços listados nele podem ser reativados no utilitário oficial.
+A ferramenta de limpeza de armazenamento e o atalho para Debloat foram removidos. Os arquivos de restauração de versões anteriores não são apagados e serviços previamente alterados não são modificados automaticamente.
 
 ## Iniciar com o macOS
 

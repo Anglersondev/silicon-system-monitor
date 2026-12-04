@@ -9,7 +9,7 @@ import OptiStatsCore
 /// - As views são criadas em `build()`; `render()` só troca valores.
 /// - Redesenha quando o `MetricsStore` avisa que chegou dado novo, agrupando os avisos em 0,25 s.
 final class HomePane: PrefsPaneViewController {
-    enum Destination { case memoryOptimizer, loginItems, officialDebloat, processes }
+    enum Destination { case memoryOptimizer, loginItems, processes }
 
     /// Ligado pela janela de Preferências: troca de aba ou abre o painel certo.
     var onNavigate: ((Destination) -> Void)?
@@ -58,6 +58,9 @@ final class HomePane: PrefsPaneViewController {
         let cards = NSStackView.horizontal([cpuCard.view, memoryCard.view, diskCard.view, energyCard.view], spacing: 10)
         cards.distribution = .fillEqually
         cards.alignment = .top
+        for card in [cpuCard.view, diskCard.view, energyCard.view] {
+            card.heightAnchor.constraint(equalTo: memoryCard.view.heightAnchor).isActive = true
+        }
         stack.setCustomSpacing(16, after: stack.arrangedSubviews.last ?? cards)
         stack.addFullWidth(cards)
         stack.setCustomSpacing(12, after: cards)
@@ -83,8 +86,8 @@ final class HomePane: PrefsPaneViewController {
         header.alignment = .firstBaseline
         stack.addFullWidth(header)
         let tiles = actionTiles()
-        for chunk in stride(from: 0, to: tiles.count, by: 2) {
-            let line = NSStackView.horizontal(Array(tiles[chunk..<min(chunk + 2, tiles.count)]), spacing: 10)
+        for chunk in stride(from: 0, to: tiles.count, by: 3) {
+            let line = NSStackView.horizontal(Array(tiles[chunk..<min(chunk + 3, tiles.count)]), spacing: 10)
             line.distribution = .fillEqually
             stack.addFullWidth(line)
         }
@@ -125,7 +128,6 @@ final class HomePane: PrefsPaneViewController {
         let specs: [(symbol: String, key: String, destination: Destination)] = [
             ("memorychip", "home.action.memory", .memoryOptimizer),
             ("power", "home.action.login", .loginItems),
-            ("terminal", "home.action.debloat", .officialDebloat),
             ("list.bullet.rectangle", "home.action.processes", .processes)
         ]
         return specs.map { spec in
@@ -174,7 +176,7 @@ final class HomePane: PrefsPaneViewController {
             } else {
                 detail = L("home.cpu.cores", env.system.logicalCPUs)
             }
-            cpuCard.update(value: Fmt.percent(cpu.load.total), detail: detail)
+            cpuCard.update(value: Fmt.percent(cpu.load.total), detail: detail, progress: cpu.load.total)
         } else {
             cpuCard.update(value: Fmt.dash, detail: L("home.waiting"))
         }
@@ -182,7 +184,7 @@ final class HomePane: PrefsPaneViewController {
         let memory = store.memory.flatMap { store.isDisplayable($0.timestamp) ? $0 : nil }
         if let m = memory {
             let swap = m.swap.map { Fmt.bytes($0.usedBytes) } ?? Fmt.dash
-            memoryCard.update(value: Fmt.bytes(m.usedBytes), detail: L("home.memory.detail", Fmt.bytes(m.totalBytes), swap))
+            memoryCard.update(value: Fmt.bytes(m.usedBytes), detail: L("home.memory.detail", Fmt.bytes(m.totalBytes), swap), progress: m.usedFraction)
             let band = PressureBand(m.pressure)
             memoryCard.setPill(band == .unknown ? nil : Self.pressureName(band), color: Theme.pressureColor(band))
         } else {
@@ -193,7 +195,7 @@ final class HomePane: PrefsPaneViewController {
         let volume = store.disk.flatMap { store.isDisplayable($0.timestamp) ? HomeSummary.primaryVolume($0.volumes) : nil }
         if let v = volume {
             diskCard.update(value: Fmt.bytes(v.availableBytes, style: .decimal),
-                            detail: L("home.disk.detail", Fmt.bytes(v.totalBytes, style: .decimal)))
+                            detail: L("home.disk.detail", Fmt.bytes(v.totalBytes, style: .decimal)), progress: v.usedFraction)
         } else {
             diskCard.update(value: Fmt.dash, detail: L("home.waiting"))
         }
@@ -215,7 +217,8 @@ final class HomePane: PrefsPaneViewController {
             let state = b.isCharging ? L("battery.state.charging") : (b.onAC ? L("battery.state.onACIdle") : L("battery.state.discharging"))
             let detail = b.cycleCount.map { L("home.battery.cycles", state, $0) } ?? state
             energyCard.update(title: L("home.card.battery"), symbol: "battery.75percent",
-                              value: Fmt.percent(b.percent.map { min(1, max(0, $0 / 100)) }), detail: detail)
+                              value: Fmt.percent(b.percent.map { min(1, max(0, $0 / 100)) }), detail: detail,
+                              progress: b.percent.map { min(1, max(0, $0 / 100)) }, battery: true)
         } else if let b = battery, !b.isPresent {
             // Mac sem bateria: mostra o consumo. O coletor de energia só é pedido a partir daqui.
             if !wantsPower {
@@ -399,6 +402,7 @@ final class HomePane: PrefsPaneViewController {
 /// Card de resumo: ícone, título, etiqueta opcional, valor grande e uma linha de detalhe.
 final class HomeStatCard {
     let view = PanelSectionView()
+    private let progressBar = DashboardProgressView()
     private let pill = StatusPillView()
     private let icon = NSImageView()
     private let titleLabel: NSTextField
@@ -419,7 +423,7 @@ final class HomeStatCard {
         let spacer = NSView()
         spacer.translatesAutoresizingMaskIntoConstraints = false
         spacer.setContentHuggingPriority(.defaultLow, for: .horizontal)
-        let header = NSStackView.horizontal([icon, titleLabel, spacer, pill], spacing: 6)
+        let header = NSStackView.horizontal([icon, titleLabel, spacer], spacing: 6)
         for label in [titleLabel, valueLabel, detailLabel] {
             label.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
         }
@@ -428,12 +432,21 @@ final class HomeStatCard {
         view.setCustomSpacing(10, after: header)
         view.addFullWidth(valueLabel)
         view.addFullWidth(detailLabel)
+        view.addArrangedSubview(pill)
+        let fill = NSView()
+        fill.translatesAutoresizingMaskIntoConstraints = false
+        fill.setContentHuggingPriority(.defaultLow, for: .vertical)
+        fill.setContentCompressionResistancePriority(.defaultLow, for: .vertical)
+        fill.heightAnchor.constraint(greaterThanOrEqualToConstant: 4).isActive = true
+        view.addFullWidth(fill)
+        view.addFullWidth(progressBar)
         view.setAccessibilityElement(true)
         view.setAccessibilityRole(.group)
         view.setAccessibilityLabel(title)
     }
 
-    func update(title: String? = nil, symbol: String? = nil, value: String, detail: String) {
+    func update(title: String? = nil, symbol: String? = nil, value: String, detail: String,
+                progress: Double? = nil, battery: Bool = false) {
         if let title {
             titleLabel.setText(title)
             view.setAccessibilityLabel(title)
@@ -445,6 +458,7 @@ final class HomeStatCard {
         valueLabel.setText(value)
         detailLabel.setText(detail)
         detailLabel.toolTip = detail
+        progressBar.update(progress, battery: battery)
         view.setAccessibilityValue("\(value), \(detail)")
     }
 
@@ -455,6 +469,49 @@ final class HomeStatCard {
             pill.color = color
         }
     }
+}
+
+/// Barra desenhada diretamente, sem camadas ou atualização independente.
+private final class DashboardProgressView: NSView {
+    private var fraction: Double?
+    private var battery = false
+    override var intrinsicContentSize: NSSize { NSSize(width: NSView.noIntrinsicMetric, height: 4) }
+    func update(_ value: Double?, battery: Bool) {
+        let clamped = value.flatMap { $0.isFinite ? min(1, max(0, $0)) : nil }
+        guard clamped != fraction || battery != self.battery else { return }
+        fraction = clamped
+        self.battery = battery
+        needsDisplay = true
+    }
+    override func draw(_ dirtyRect: NSRect) {
+        let track = NSBezierPath(roundedRect: bounds, xRadius: 2, yRadius: 2)
+        Theme.primaryText.withAlphaComponent(0.08).setFill()
+        track.fill()
+        guard let value = fraction, value > 0 else { return }
+        let risk = battery ? 1 - value : value
+        (risk > 0.9 ? Theme.bad : risk > 0.75 ? Theme.warn : Theme.accent).setFill()
+        NSBezierPath(roundedRect: NSRect(x: 0, y: 0, width: bounds.width * value, height: bounds.height), xRadius: 2, yRadius: 2).fill()
+    }
+}
+
+private final class ActionIconBackground: NSView {
+    private let color: NSColor
+    init(color: NSColor, icon: NSImageView) {
+        self.color = color
+        super.init(frame: .zero)
+        translatesAutoresizingMaskIntoConstraints = false
+        addSubview(icon)
+        NSLayoutConstraint.activate([
+            widthAnchor.constraint(equalToConstant: 32), heightAnchor.constraint(equalToConstant: 32),
+            icon.centerXAnchor.constraint(equalTo: centerXAnchor), icon.centerYAnchor.constraint(equalTo: centerYAnchor)
+        ])
+    }
+    required init?(coder: NSCoder) { fatalError("init(coder:) não suportado") }
+    override func draw(_ dirtyRect: NSRect) {
+        color.withAlphaComponent(0.12).setFill()
+        NSBezierPath(roundedRect: bounds, xRadius: 8, yRadius: 8).fill()
+    }
+    override func viewDidChangeEffectiveAppearance() { super.viewDidChangeEffectiveAppearance(); needsDisplay = true }
 }
 
 /// Atalho em forma de bloco: ícone, título e uma linha de explicação. Funciona com clique, teclado
@@ -471,19 +528,21 @@ final class HomeActionTile: NSView {
         translatesAutoresizingMaskIntoConstraints = false
 
         let icon = NSImageView(image: NSImage(systemSymbolName: symbol, accessibilityDescription: nil) ?? NSImage())
-        icon.contentTintColor = Theme.accent
-        icon.symbolConfiguration = NSImage.SymbolConfiguration(pointSize: 16, weight: .regular)
+        let tint: NSColor = symbol == "memorychip" ? .systemGreen : .systemBlue
+        icon.contentTintColor = tint
+        icon.symbolConfiguration = NSImage.SymbolConfiguration(pointSize: 16, weight: .medium)
         icon.translatesAutoresizingMaskIntoConstraints = false
         icon.widthAnchor.constraint(equalToConstant: 24).isActive = true
         icon.heightAnchor.constraint(equalToConstant: 24).isActive = true
         let titleLabel = NSTextField.label(title, font: Theme.title(12.5))
         let detailLabel = NSTextField.label(detail, font: Theme.body(10.5), color: Theme.secondaryText, lines: 2)
         detailLabel.cell?.truncatesLastVisibleLine = true
-        detailLabel.preferredMaxLayoutWidth = 220
+        detailLabel.preferredMaxLayoutWidth = 150
         titleLabel.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
         detailLabel.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
         let text = NSStackView.vertical([titleLabel, detailLabel], spacing: 2)
-        let row = NSStackView.horizontal([icon, text], spacing: 10)
+        let iconTile = ActionIconBackground(color: tint, icon: icon)
+        let row = NSStackView.horizontal([iconTile, text], spacing: 10)
         row.alignment = .centerY
         addSubview(row)
         NSLayoutConstraint.activate([

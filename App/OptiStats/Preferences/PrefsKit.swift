@@ -16,6 +16,15 @@ enum PrefsText {
 
 /// Base das abas: pilha vertical rolável + auxiliares para controles ligados às preferências.
 /// Regra: nenhuma aba cria timers; abas que precisam de dados vivos declaram demanda só enquanto visíveis.
+private final class PreferencesContentBackground: NSView {
+    override func draw(_ dirtyRect: NSRect) {
+        let background = NSColor.windowBackgroundColor.blended(withFraction: 0.025, of: .labelColor) ?? .windowBackgroundColor
+        background.setFill()
+        dirtyRect.fill()
+    }
+    override func viewDidChangeEffectiveAppearance() { super.viewDidChangeEffectiveAppearance(); needsDisplay = true }
+}
+
 class PrefsPaneViewController: NSViewController {
     static let contentSize = NSSize(width: 700, height: 560)
 
@@ -44,7 +53,7 @@ class PrefsPaneViewController: NSViewController {
     // MARK: Ciclo de vida
 
     override func loadView() {
-        let root = NSView(frame: NSRect(origin: .zero, size: Self.contentSize))
+        let root = PreferencesContentBackground(frame: NSRect(origin: .zero, size: Self.contentSize))
         let icon = NSImageView(image: NSImage(systemSymbolName: symbolName, accessibilityDescription: nil) ?? NSImage())
         icon.contentTintColor = Theme.accent
         icon.symbolConfiguration = NSImage.SymbolConfiguration(pointSize: 24, weight: .medium)
@@ -128,7 +137,7 @@ class PrefsPaneViewController: NSViewController {
 
     // MARK: Construtores de controles
 
-    private func wire(_ control: NSControl, _ handler: @escaping (NSControl) -> Void) {
+    func wire(_ control: NSControl, _ handler: @escaping (NSControl) -> Void) {
         let t = ActionTarget(handler)
         targets.append(t)
         control.target = t

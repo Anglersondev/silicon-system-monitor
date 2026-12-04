@@ -29,17 +29,17 @@ final class LineChartView: NSView {
     override func draw(_ dirtyRect: NSRect) {
         let r = bounds.insetBy(dx: 0.5, dy: 0.5)
         let bg = NSBezierPath(roundedRect: r, xRadius: 5, yRadius: 5)
-        Theme.track.withAlphaComponent(0.12).setFill()
-        bg.fill()
 
         NSGraphicsContext.saveGraphicsState()
         bg.addClip()
         if showsGrid {
-            Theme.separator.withAlphaComponent(0.5).setStroke()
+            Theme.primaryText.withAlphaComponent(0.12).setStroke()
             for f in [0.25, 0.5, 0.75] {
                 let y = r.minY + r.height * CGFloat(f)
                 let p = NSBezierPath()
-                p.lineWidth = 0.5
+                p.lineWidth = 1
+                let pattern: [CGFloat] = [2, 4]
+                p.setLineDash(pattern, count: pattern.count, phase: 0)
                 p.move(to: NSPoint(x: r.minX, y: y))
                 p.line(to: NSPoint(x: r.maxX, y: y))
                 p.stroke()
@@ -62,8 +62,12 @@ final class LineChartView: NSView {
                 fill.line(to: NSPoint(x: r.maxX, y: r.minY))
                 fill.line(to: NSPoint(x: r.minX, y: r.minY))
                 fill.close()
-                line.color.withAlphaComponent(0.16).setFill()
-                fill.fill()
+                NSGraphicsContext.saveGraphicsState()
+                fill.addClip()
+                if let gradient = NSGradient(starting: line.color.withAlphaComponent(0.0), ending: line.color.withAlphaComponent(0.12)) {
+                    gradient.draw(in: r, angle: 90)
+                }
+                NSGraphicsContext.restoreGraphicsState()
             }
             path.lineWidth = 1.5
             path.lineJoinStyle = .round

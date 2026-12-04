@@ -37,7 +37,7 @@
 "about.title" = "Sobre o Silicon System Monitor";
 "about.version" = "Silicon System Monitor v%@";
 "about.tagline" = "Um monitor de sistema leve para a barra de menus do Mac, focado em baixo consumo.";
-"about.privacy" = "Sem telemetria. Tudo permanece neste Mac. O app não acessa a rede por conta própria; “Abrir macOS Debloat no Terminal” só executa o comando oficial no Terminal quando você pede.";
+"about.privacy" = "Sem telemetria. O monitoramento permanece neste Mac.";
 "about.licenses" = "Licenças e avisos";
 "about.openDetails" = "Ver detalhes e licenças…";
 "prefs.window.title" = "Preferências do Silicon System Monitor";
@@ -182,7 +182,7 @@
 "prefs.diag.exportFailed" = "Não foi possível salvar o relatório: %@";
 "prefs.privacy.section" = "Seus dados ficam no seu Mac";
 "prefs.privacy.noTelemetry" = "Sem telemetria, análises ou rastreamento de qualquer tipo.";
-"prefs.privacy.local" = "Todas as leituras são processadas localmente e não são enviadas pela rede. O Silicon System Monitor não faz requisições de rede. A ação opcional “Abrir macOS Debloat no Terminal” abre o Terminal, onde o comando oficial baixa o utilitário do GitHub (nada seu é enviado por este app).";
+"prefs.privacy.local" = "Todas as leituras são processadas localmente e não são enviadas pela rede.";
 "prefs.privacy.noWrite" = "Sensores são só leitura. A velocidade das ventoinhas só muda se você instalar o helper e ligar o controle manual, e dá para desfazer a qualquer momento.";
 "prefs.privacy.noKill" = "Apps só são encerrados após sua confirmação explícita, e apps protegidos nunca são sugeridos.";
 "prefs.privacy.redaction" = "Relatórios de diagnóstico têm dados pessoais removidos.";
@@ -255,15 +255,5 @@
 "home.action.memory.detail" = "Sugere apps para você encerrar";
 "home.action.login" = "Itens de login";
 "home.action.login.detail" = "O que abre junto com o Mac";
-"home.action.debloat" = "macOS Debloat";
-"home.action.debloat.detail" = "Abre o utilitário oficial no Terminal";
-"home.debloat.confirmTitle" = "Abrir o macOS Debloat no Terminal?";
-"home.debloat.confirmText" = "O Terminal abrirá uma nova janela e executará o comando oficial publicado pelo autor do mac-os-debloat:\n\n%@\n\nO comando baixa e executa a versão atual da branch main no GitHub. O Silicon System Monitor apenas abre o Terminal: não pede sua senha, não usa sudo e não aplica presets. Todas as escolhas, pedidos de senha e alterações acontecem no utilitário oficial, sob o seu controle.\n\nO projeto documenta suporte ao macOS 26 e 27 e emite um aviso nas outras versões.";
-"home.debloat.versionWarning" = "Este Mac usa o macOS %ld, versão que o projeto oficial não documenta. Leia os avisos dele antes de alterar qualquer coisa.";
-"home.debloat.open" = "Abrir no Terminal";
-"home.debloat.project" = "Ver projeto";
-"home.debloat.failed" = "Não foi possível abrir o Terminal";
-"home.debloat.failedDetail" = "%@\n\nNada foi executado. Você pode abrir o Terminal e colar o comando oficial:\n%@";
-"home.debloat.terminalMissing" = "O app Terminal não foi encontrado neste Mac.";
 "home.action.processes" = "Todos os processos";
 "home.action.processes.detail" = "A lista completa, com ordenação";
