@@ -250,7 +250,7 @@
 "home.alert.battery" = "Saúde da bateria baixa";
 "home.alert.battery.detail" = "A bateria está com %@ da capacidade original. A Apple recomenda revisão abaixo de 80%%.";
 "home.actions.title" = "Ações rápidas";
-"home.actions.note" = "Nada é apagado sem você confirmar.";
+"home.actions.note" = "Abra uma ferramenta";
 "home.action.memory" = "Analisar memória";
 "home.action.memory.detail" = "Sugere apps para você encerrar";
 "home.action.login" = "Itens de login";
