@@ -7,7 +7,7 @@ enum Theme {
     static let popoverWidth: CGFloat = 380
     static let maxPopoverHeight: CGFloat = 600
     static let padding: CGFloat = 16
-    static let cardPadding: CGFloat = 12
+    static let cardPadding: CGFloat = 16
     static let rowSpacing: CGFloat = 7
     static let sectionSpacing: CGFloat = 12
 
@@ -63,16 +63,16 @@ final class PanelSectionView: NSStackView {
         orientation = .vertical
         alignment = .leading
         spacing = Theme.rowSpacing
-        edgeInsets = NSEdgeInsets(top: 12, left: Theme.cardPadding, bottom: 12, right: Theme.cardPadding)
+        edgeInsets = NSEdgeInsets(top: 16, left: Theme.cardPadding, bottom: 16, right: Theme.cardPadding)
         translatesAutoresizingMaskIntoConstraints = false
     }
     required init(coder: NSCoder) { fatalError("init(coder:) não suportado") }
 
     override func draw(_ dirtyRect: NSRect) {
-        let path = NSBezierPath(roundedRect: bounds.insetBy(dx: 0.5, dy: 0.5), xRadius: 10, yRadius: 10)
-        NSColor.controlBackgroundColor.withAlphaComponent(0.65).setFill()
+        let path = NSBezierPath(roundedRect: bounds.insetBy(dx: 0.5, dy: 0.5), xRadius: 12, yRadius: 12)
+        NSColor.controlBackgroundColor.withAlphaComponent(0.45).setFill()
         path.fill()
-        Theme.separator.withAlphaComponent(0.45).setStroke()
+        Theme.separator.withAlphaComponent(0.32).setStroke()
         path.lineWidth = 1
         path.stroke()
     }

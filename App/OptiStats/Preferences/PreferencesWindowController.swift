@@ -8,7 +8,6 @@ final class PreferencesWindowController: NSObject, NSWindowDelegate {
     private var window: NSWindow?
     private var tabs: NSTabViewController?
     private var sidebar: PrefsSidebarViewController?
-    private weak var diskPane: DiskCleanupPane?
     var onClose: (() -> Void)?
     /// Abre o popover de Memória (onde fica o otimizador), usado pela aba "RAM avançada".
     var onOpenMemoryOptimizer: (() -> Void)?
@@ -17,7 +16,7 @@ final class PreferencesWindowController: NSObject, NSWindowDelegate {
     enum Tab: Int {
         case home = 0
         case menuBar, sampling, sensors, fans
-        case diskCleanup, memoryAdvanced, optimizer
+        case memoryAdvanced, optimizer
         case general, diagnostics, privacy, about
     }
 
@@ -26,11 +25,11 @@ final class PreferencesWindowController: NSObject, NSWindowDelegate {
         [
             .init(title: L("prefs.group.overview"), tabs: [Tab.home.rawValue]),
             .init(title: L("prefs.group.monitor"), tabs: [Tab.menuBar, .sampling, .sensors, .fans].map(\.rawValue)),
-            .init(title: L("prefs.group.maintenance"), tabs: [Tab.diskCleanup, .memoryAdvanced, .optimizer].map(\.rawValue)),
+            .init(title: L("prefs.group.maintenance"), tabs: [Tab.memoryAdvanced, .optimizer].map(\.rawValue)),
             .init(title: L("prefs.group.system"), tabs: [Tab.general, .diagnostics, .privacy, .about].map(\.rawValue))
         ]
     }
-    private static let sidebarWidth: CGFloat = 200
+    private static let sidebarWidth: CGFloat = 220
 
     init(env: AppEnvironment) {
         self.env = env
@@ -56,32 +55,21 @@ final class PreferencesWindowController: NSObject, NSWindowDelegate {
         home.onNavigate = { [weak self] destination in self?.navigate(destination) }
         let ram = MemoryAdvancedPane(env: env)
         ram.onOpenOptimizer = { [weak self] in self?.onOpenMemoryOptimizer?() }
-        let disk = DiskCleanupPane(env: env)
-        diskPane = disk
         return [home,
                 MenuBarPrefsPane(env: env), SamplingPrefsPane(env: env), SensorsPrefsPane(env: env), FansPrefsPane(env: env),
-                disk, ram, OptimizerPrefsPane(env: env),
+                ram, OptimizerPrefsPane(env: env),
                 GeneralPrefsPane(env: env), DiagnosticsPrefsPane(env: env), PrivacyPrefsPane(env: env), AboutPrefsPane(env: env)]
     }
 
     /// Atalhos da tela Início.
     private func navigate(_ destination: HomePane.Destination) {
         switch destination {
-        case .diskOverview: openDisk(.overview)
-        case .diskCaches: openDisk(.cleanup)
-        case .diskLargest: openDisk(.largest)
-        case .diskDuplicates: openDisk(.duplicates)
         case .memoryOptimizer: onOpenMemoryOptimizer?()
         case .loginItems: select(.memoryAdvanced)
         // O Debloat é o utilitário oficial, aberto no Terminal; o app não tem mais gerenciador interno.
         case .officialDebloat: DebloatTerminalAction.run(from: window)
         case .processes: env.openProcessBrowser?()
         }
-    }
-
-    private func openDisk(_ section: DiskCleanupPane.Section) {
-        diskPane?.show(section: section)
-        select(.diskCleanup)
     }
 
     private func buildWindow(selectedIndex: Int) {
@@ -231,7 +219,7 @@ final class PrefsSidebarViewController: NSViewController, NSTableViewDataSource,
         icon.widthAnchor.constraint(equalToConstant: 32).isActive = true
         icon.heightAnchor.constraint(equalToConstant: 32).isActive = true
         let name = NSTextField.label((Bundle.main.infoDictionary?["CFBundleName"] as? String) ?? "Silicon System Monitor", font: Theme.title(15), lines: 2)
-        name.preferredMaxLayoutWidth = 140
+        name.preferredMaxLayoutWidth = 155
         let version = (Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String) ?? "1.0"
         let versionLabel = NSTextField.label(L("prefs.sidebar.version", version), font: Theme.body(11), color: Theme.secondaryText)
         let masthead = NSStackView.horizontal([icon, NSStackView.vertical([name, versionLabel], spacing: 2)], spacing: 10)
@@ -282,7 +270,7 @@ final class PrefsSidebarViewController: NSViewController, NSTableViewDataSource,
 
     func tableView(_ tableView: NSTableView, heightOfRow row: Int) -> CGFloat {
         if case .header = rows[row] { return row == 0 ? 22 : 30 }
-        return 30
+        return 32
     }
 
     func tableView(_ tableView: NSTableView, viewFor tableColumn: NSTableColumn?, row: Int) -> NSView? {
@@ -303,7 +291,7 @@ final class PrefsSidebarViewController: NSViewController, NSTableViewDataSource,
             let image = NSImageView(image: NSImage(systemSymbolName: item.symbol, accessibilityDescription: nil) ?? NSImage())
             image.contentTintColor = Theme.secondaryText
             image.symbolConfiguration = NSImage.SymbolConfiguration(pointSize: 14, weight: .regular)
-            let label = NSTextField.label(item.title, font: Theme.body(12.5))
+            let label = NSTextField.label(item.title, font: Theme.body(13))
             label.toolTip = item.title
             label.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
             let stack = NSStackView(views: [image, label])

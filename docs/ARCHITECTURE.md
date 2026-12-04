@@ -18,7 +18,7 @@ Valores de CPU/GPU fora de 10–125 °C são descartados. Média/máxima da CPU 
 
 ## Memória
 
-A revisão de RAM usa footprint por app, no mínimo 300 MB e uma hora observada em segundo plano, com apps protegidos excluídos. Um pedido de encerramento só ocorre após seleção e confirmação e revalida PID/horário de início. Não há encerramento forçado nem otimização automática. O fluxo de disco/cache é sob demanda.
+A revisão de RAM usa footprint por app, no mínimo 300 MB e uma hora observada em segundo plano, com apps protegidos excluídos. Um pedido de encerramento só ocorre após seleção e confirmação e revalida PID/horário de início. Não há encerramento forçado nem otimização automática. A leitura de espaço e atividade de disco continua sob demanda; as ferramentas de análise de arquivos e limpeza foram removidas.
 
 ## macOS Debloat (utilitário oficial no Terminal)
 

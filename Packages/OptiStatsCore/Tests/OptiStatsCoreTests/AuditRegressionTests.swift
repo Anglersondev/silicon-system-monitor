@@ -109,36 +109,6 @@ final class AuditDecoderAndRateTests: XCTestCase {
     }
 }
 
-final class AuditCleanupSymlinkTests: XCTestCase {
-    let home = "/Users/a"
-
-    func testFilesBehindASymlinkedCacheRootAreNeverDeletable() {
-        // ~/.cache -> ~/Documents: os filhos "da cache" seriam documentos do usuário.
-        let fs = FakeFS()
-        fs.links = [home + "/.cache"]
-        fs.tree[home + "/.cache"] = [home + "/.cache/Tese.docx"]
-        fs.sizes[home + "/.cache/Tese.docx"] = 10 * MiB
-        let policy = CleanupPolicy(home: home)
-        XCTAssertFalse(policy.canDelete(home + "/.cache/Tese.docx", category: .packageCaches, fs: fs))
-        XCTAssertTrue(CleanupScanner(policy: policy, fs: fs).scan(categories: [.packageCaches]).isEmpty)
-        let report = CleanupExecutor(policy: policy, fs: fs, trash: { _ in XCTFail("nada pode ir para a Lixeira") })
-            .run([CleanupItem(path: home + "/.cache/Tese.docx", category: .packageCaches, bytes: 1)])
-        XCTAssertEqual(report.skipped.count, 1)
-    }
-
-    func testSymlinkedIntermediateFolderBlocksDeletion() {
-        let fs = FakeFS()
-        fs.links = [home + "/Library/Caches"]
-        XCTAssertFalse(CleanupPolicy(home: home).canDelete(home + "/Library/Caches/com.example", category: .appCaches, fs: fs))
-        fs.links = [home + "/Library"]
-        XCTAssertFalse(CleanupPolicy(home: home).canDelete(home + "/Library/Logs/x.log", category: .userLogs, fs: fs))
-    }
-
-    func testRegularCacheChildStillDeletable() {
-        XCTAssertTrue(CleanupPolicy(home: home).canDelete(home + "/Library/Caches/com.example", category: .appCaches, fs: FakeFS()))
-    }
-}
-
 final class AuditSamplingTests: XCTestCase {
     func testQueuedSuspendIsSkippedWhenDemandReturnsBeforeItRuns() {
         let exec = ManualExecutor()

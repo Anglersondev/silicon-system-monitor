@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Removed the storage cleanup and file analysis tools; disk space and activity monitoring remain available.
+- Refined the Home dashboard, sidebar and native cards without adding animations or collectors.
+
 ## Silicon System Monitor 1.0 (build 3 — 2026-12-03)
 
 - **Start with macOS** (Preferences → General) now handles every `SMAppService` state. An item waiting for approval is shown as pending, with a button to System Settings → General → Login Items, instead of looking disabled. Turning the option off also removes a registration that is waiting for approval. Every change is confirmed by reading the real state, and the stored preference follows macOS (for example after removing the item in System Settings, moving or updating the app). It stays off on new installations and opens no windows at login.

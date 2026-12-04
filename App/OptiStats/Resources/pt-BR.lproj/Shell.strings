@@ -251,14 +251,6 @@
 "home.alert.battery.detail" = "A bateria está com %@ da capacidade original. A Apple recomenda revisão abaixo de 80%%.";
 "home.actions.title" = "Ações rápidas";
 "home.actions.note" = "Nada é apagado sem você confirmar.";
-"home.action.disk" = "Analisar disco";
-"home.action.disk.detail" = "O que ocupa espaço, por pasta";
-"home.action.caches" = "Limpar caches";
-"home.action.caches.detail" = "Você marca; vai para a Lixeira";
-"home.action.large" = "Arquivos grandes";
-"home.action.large.detail" = "Os maiores, para você revisar";
-"home.action.duplicates" = "Duplicados";
-"home.action.duplicates.detail" = "Arquivos iguais em pastas diferentes";
 "home.action.memory" = "Analisar memória";
 "home.action.memory.detail" = "Sugere apps para você encerrar";
 "home.action.login" = "Itens de login";

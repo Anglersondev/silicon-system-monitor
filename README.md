@@ -8,7 +8,7 @@
 
 ## Home overview
 
-Open **Preferences → Home** for CPU, memory, free disk space and battery or power cards, CPU/GPU history, attention notices and eight quick actions. The grouped sidebar organizes monitoring, maintenance and system settings. Home uses the existing collectors and history, and stops requesting readings when the window is hidden or minimized.
+Open **Preferences → Home** for CPU, memory, free disk space and battery or power cards, CPU/GPU history, attention notices and four quick actions. The grouped sidebar organizes monitoring, maintenance and system settings. Home uses the existing collectors and history, and stops requesting readings when the window is hidden or minimized.
 
 ## What you can monitor
 
@@ -26,7 +26,7 @@ Sampling is configurable. Choose **Economy**, **Balanced**, **Real-time** or a c
 
 - **Fan control.** RPM readings are read-only by default. On supported hardware, the optional privileged helper enables Manual, 100% and Smart Boost modes. Select Automatic to return fan control to macOS. Smart Boost falls back to Automatic when fan data becomes stale or thermal pressure becomes critical.
 - **Memory review.** Inspect memory-heavy apps, review large apps that have stayed in the background and choose which ones to ask to quit normally. The review protects essential processes and configured apps.
-- **Storage review.** Inspect disk usage and review cache and cleanup candidates before deciding what to move to Trash.
+- **Disk monitoring.** View free space and disk activity.
 - **Start with macOS.** Turn on **Preferences → General → Start with macOS** to start monitoring in the menu bar after you log in, without opening windows. It is off on new installations and uses the macOS login items (`SMAppService`). If macOS asks for approval, the app says so and opens **System Settings → General → Login Items**.
 - **macOS Debloat.** **Home → macOS Debloat** opens Terminal and runs the official command published by the author of [mac-os-debloat](https://github.com/OleksandrKrupko/mac-os-debloat):
 

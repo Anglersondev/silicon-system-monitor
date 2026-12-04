@@ -251,14 +251,6 @@
 "home.alert.battery.detail" = "The battery is at %@ of its original capacity. Apple recommends service below 80%%.";
 "home.actions.title" = "Quick actions";
 "home.actions.note" = "Nothing is deleted without your confirmation.";
-"home.action.disk" = "Analyze disk";
-"home.action.disk.detail" = "What takes up space, by folder";
-"home.action.caches" = "Clean caches";
-"home.action.caches.detail" = "You pick; items go to the Trash";
-"home.action.large" = "Large files";
-"home.action.large.detail" = "The biggest ones, for you to review";
-"home.action.duplicates" = "Duplicates";
-"home.action.duplicates.detail" = "Identical files in different folders";
 "home.action.memory" = "Analyze memory";
 "home.action.memory.detail" = "Suggests apps for you to quit";
 "home.action.login" = "Login items";

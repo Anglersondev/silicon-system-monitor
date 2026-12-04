@@ -9,7 +9,7 @@ import OptiStatsCore
 /// - As views são criadas em `build()`; `render()` só troca valores.
 /// - Redesenha quando o `MetricsStore` avisa que chegou dado novo, agrupando os avisos em 0,25 s.
 final class HomePane: PrefsPaneViewController {
-    enum Destination { case diskOverview, diskLargest, diskDuplicates, diskCaches, memoryOptimizer, loginItems, officialDebloat, processes }
+    enum Destination { case memoryOptimizer, loginItems, officialDebloat, processes }
 
     /// Ligado pela janela de Preferências: troca de aba ou abre o painel certo.
     var onNavigate: ((Destination) -> Void)?
@@ -83,8 +83,8 @@ final class HomePane: PrefsPaneViewController {
         header.alignment = .firstBaseline
         stack.addFullWidth(header)
         let tiles = actionTiles()
-        for chunk in stride(from: 0, to: tiles.count, by: 4) {
-            let line = NSStackView.horizontal(Array(tiles[chunk..<min(chunk + 4, tiles.count)]), spacing: 10)
+        for chunk in stride(from: 0, to: tiles.count, by: 2) {
+            let line = NSStackView.horizontal(Array(tiles[chunk..<min(chunk + 2, tiles.count)]), spacing: 10)
             line.distribution = .fillEqually
             stack.addFullWidth(line)
         }
@@ -123,10 +123,6 @@ final class HomePane: PrefsPaneViewController {
 
     private func actionTiles() -> [HomeActionTile] {
         let specs: [(symbol: String, key: String, destination: Destination)] = [
-            ("chart.pie", "home.action.disk", .diskOverview),
-            ("trash", "home.action.caches", .diskCaches),
-            ("doc.text.magnifyingglass", "home.action.large", .diskLargest),
-            ("doc.on.doc", "home.action.duplicates", .diskDuplicates),
             ("memorychip", "home.action.memory", .memoryOptimizer),
             ("power", "home.action.login", .loginItems),
             ("terminal", "home.action.debloat", .officialDebloat),
@@ -306,7 +302,7 @@ final class HomePane: PrefsPaneViewController {
         case .lowDisk(let name, let available):
             return AlertInfo(title: L("home.alert.disk"),
                              detail: L("home.alert.disk.detail", Fmt.bytes(available, style: .decimal), name),
-                             action: AlertAction(title: L("home.action.disk"), destination: .diskOverview))
+                             action: nil)
         case .batteryHealth(let percent):
             return AlertInfo(title: L("home.alert.battery"),
                              detail: L("home.alert.battery.detail", Fmt.number(percent, decimals: 0, unit: "%")), action: nil)
@@ -483,7 +479,7 @@ final class HomeActionTile: NSView {
         let titleLabel = NSTextField.label(title, font: Theme.title(12.5))
         let detailLabel = NSTextField.label(detail, font: Theme.body(10.5), color: Theme.secondaryText, lines: 2)
         detailLabel.cell?.truncatesLastVisibleLine = true
-        detailLabel.preferredMaxLayoutWidth = 110
+        detailLabel.preferredMaxLayoutWidth = 220
         titleLabel.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
         detailLabel.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
         let text = NSStackView.vertical([titleLabel, detailLabel], spacing: 2)
@@ -506,14 +502,14 @@ final class HomeActionTile: NSView {
     required init?(coder: NSCoder) { fatalError("init(coder:) não suportado") }
 
     override func draw(_ dirtyRect: NSRect) {
-        let path = NSBezierPath(roundedRect: bounds.insetBy(dx: 0.5, dy: 0.5), xRadius: 10, yRadius: 10)
-        NSColor.controlBackgroundColor.withAlphaComponent(0.65).setFill()
+        let path = NSBezierPath(roundedRect: bounds.insetBy(dx: 0.5, dy: 0.5), xRadius: 12, yRadius: 12)
+        NSColor.controlBackgroundColor.withAlphaComponent(0.45).setFill()
         path.fill()
         if pressed || hovering {
             NSColor.quaternaryLabelColor.withAlphaComponent(pressed ? 0.6 : 0.3).setFill()
             path.fill()
         }
-        Theme.separator.withAlphaComponent(0.45).setStroke()
+        Theme.separator.withAlphaComponent(0.32).setStroke()
         path.lineWidth = 1
         path.stroke()
     }
